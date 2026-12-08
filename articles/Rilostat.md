@@ -111,11 +111,11 @@ toc <- get_ilostat_toc( quiet = TRUE)
 
   
 
-| id | indicator | indicator.label | freq | freq.label |
+| id | indicator | indicator.label | description.label | freq |
 |:---|:---|:---|:---|:---|
-| SDG_0111_SEX_AGE_RT_A | SDG_0111_SEX_AGE_RT | SDG indicator 1.1.1: Working poverty rate by sex and age (%) | A | Annual |
-| SDG_0131_SEX_SOC_RT_A | SDG_0131_SEX_SOC_RT | SDG indicator 1.3.1: Proportion of population covered by social protection floors/systems by sex and function (%) | A | Annual |
-| SDG_0552_NOC_RT_A | SDG_0552_NOC_RT | SDG indicator 5.5.2: Proportion of women in senior and middle management positions (%) | A | Annual |
+| SDG_0111_SEX_AGE_RT_A | SDG_0111_SEX_AGE_RT | SDG indicator 1.1.1: Working poverty rate by sex and age (%) | The series is part of the ILO modelled estimates and is harmonized to account for differences in national data and scope of coverage, collection and tabulation methodologies as well as for other country-specific factors. The working poverty rate conveys the percentage of employed persons living in poverty in spite of being employed. Poverty is defined using the international poverty line of US\$3 per day in purchasing power parity (PPP). For more information, refer to the [Labour Market-related SDG Indicators (ILOSDG) database description](https://ilostat.ilo.org/databases/ilosdg/description/). | A |
+| SDG_0131_SEX_SOC_RT_A | SDG_0131_SEX_SOC_RT | SDG indicator 1.3.1: Proportion of population covered by social protection floors/systems by sex and function (%) | **Data may differ from nationally reported figures and the Global SDG Indicators Database due to differences in sources and/or reference years.** This indicator conveys the share of the population effectively covered by a social protection system, including social protection floors. It also provides the coverage rates of the main functions of social protection: child and maternity benefits, support for persons without a job, persons with severe disabilities, workers in case of work injury, older persons, and poor and vulnerable. For more information, refer to the [Labour Market-related SDG Indicators (ILOSDG) database description](https://ilostat.ilo.org/databases/ilosdg/description/). | A |
+| SDG_0552_NOC_RT_A | SDG_0552_NOC_RT | SDG indicator 5.5.2: Proportion of women in senior and middle management positions (%) | **Data may differ from nationally reported figures and the Global SDG Indicators Database due to differences in sources and/or reference years.** The female share of employment in managerial positions conveys the number of women in management as a percentage of employment in management. Employment in management is defined based on the International Standard Classification of Occupations. This series refers to senior and middle management only, thus excluding junior management (category 1 in both ISCO-08 and ISCO-88 minus category 14 in ISCO-08 and minus category 13 in ISCO-88). There is another series referring to total management (category 1 of ISCO-08 or ISCO-88). This indicator is calculated based on data on employment by sex and occupation. For more information, refer to the [Labour Market-related SDG Indicators (ILOSDG) database description](https://ilostat.ilo.org/databases/ilosdg/description/). | A |
 
 Table 1a. Extract, ‘Table of contents by indicator in English’ {.table}
 
@@ -139,7 +139,7 @@ toc <- get_ilostat_toc(segment = 'ref_area', lang = 'es', quiet = TRUE)
 
 | id | ref_area | ref_area.label | freq | freq.label | data.start | data.end | last.update | n.records |
 |:---|:---|:---|:---|:---|---:|---:|:---|---:|
-| AFG_A | AFG | Afganistán | A | Anual | 1979 | 2030 | 25/10/2026 21:43:16 | 360360 |
+| AFG_A | AFG | Afganistán | A | Anual | 1979 | 2030 | 06/12/2026 06:58:05 | 364083 |
 | AFG_Q | AFG | Afganistán | Q | Trimestral | 2005 | 2024 | 05/03/2026 17:35:54 | 2903 |
 | AFG_M | AFG | Afganistán | M | Mensual | 2005 | 2025 | 13/02/2026 13:22:29 | 8742 |
 
@@ -158,10 +158,12 @@ toc <- get_ilostat_toc(search = 'bargaining', quiet = TRUE)
 
   
 
-| id | indicator | indicator.label | freq | freq.label | rep_var | rep_var.label | classification |
+| id | indicator | indicator.label | description.label | freq | freq.label | rep_var | rep_var.label |
 |:---|:---|:---|:---|:---|:---|:---|:---|
-| SDG_0882_NOC_RT_A | SDG_0882_NOC_RT | SDG indicator 8.8.2: Level of national compliance with labour rights, freedom of association and collective bargaining | A | Annual | SDG_0882_RT | SDG indicator 8.8.2: Level of national compliance with labour rights, freedom of association and collective bargaining | NA |
-| ILR_CBCT_NOC_RT_A | ILR_CBCT_NOC_RT | Collective bargaining coverage rate (%) | A | Annual | ILR_CBCT_RT | Collective bargaining coverage rate | NA |
+| SDG_0882_NOC_RT_A | SDG_0882_NOC_RT | SDG indicator 8.8.2: Level of national compliance with labour rights, freedom of association and collective bargaining | The indicator measures the level of national compliance with fundamental rights at work (freedom of association and collective bargaining, FACB) for all ILO member states based on six international ILO supervisory body textual sources and also on national legislation. It is based on the coding of textual sources against a list of evaluation criteria and then converting the coding into indicators. The indicator has a range from 0 to 10, with 0 being the best possible score (indicating higher levels of compliance with FACB rights) and 10 the worst (indicating lower levels of compliance with FACB rights). This indicator is not intended as a tool to compare compliance among ILO member States. It should specifically be noted that reporting obligations of an ILO member State to the ILO’s supervisory system and thus ILO textual sources are different for ratifying and non¿ratifying ILO member States. | A | Annual | SDG_0882_RT | SDG indicator 8.8.2: Level of national compliance with labour rights, freedom of association and collective bargaining |
+| EAR_INEE_NOC_NB_A | EAR_INEE_NOC_NB | Monthly minimum wage (local currency) | Data refer to the minimum monthly earnings of all employees as of December 31st of each year. Minimum wages are not reported for countries for which collective bargaining is in place for minimum wages. In cases where a national minimum wage is not mandated, the minimum wage in place in the capital or major city is used. In some cases, an average of multiple regional minimum wages is used. In countries where the minimum wage is set at the sectoral level or occupational level, the minimum wage for manufacturing or unskilled workers is generally applied. Data are converted to U.S. dollars as the common currency, using exchange rates or purchasing power parity (PPP) rates rates for private consumption expenditures. The latter series allows for international comparisons by taking account of the differences in relative prices between countries. For more information, refer to the [Wages and Working Time Statistics (COND) database description](https://ilostat.ilo.org/databases/cond/description/). | A | Annual | EAR_INEE_NB | Monthly minimum wage |
+| EAR_INEE_CUR_NB_A | EAR_INEE_CUR_NB | Monthly minimum wage by currency | Data refer to the minimum monthly earnings of all employees as of December 31st of each year. Minimum wages are not reported for countries for which collective bargaining is in place for minimum wages. In cases where a national minimum wage is not mandated, the minimum wage in place in the capital or major city is used. In some cases, an average of multiple regional minimum wages is used. In countries where the minimum wage is set at the sectoral level or occupational level, the minimum wage for manufacturing or unskilled workers is generally applied. Data are converted to U.S. dollars as the common currency, using exchange rates or purchasing power parity (PPP) rates rates for private consumption expenditures. The latter series allows for international comparisons by taking account of the differences in relative prices between countries. For more information, refer to the [Wages and Working Time Statistics (COND) database description](https://ilostat.ilo.org/databases/cond/description/). | A | Annual | EAR_INEE_NB | Monthly minimum wage |
+| ILR_CBCT_NOC_RT_A | ILR_CBCT_NOC_RT | Collective bargaining coverage rate (%) | The collective bargaining coverage rate conveys the number of employees whose pay and/or conditions of employment are determined by one or more collective agreement(s) as a percentage of the total number of employees. Collective bargaining coverage includes, to the extent possible, workers covered by collective agreements in virtue of their extension. Collective bargaining coverage rates are adjusted for the possibility that some workers do not have the right to bargain collectively over wages (e.g. workers in the public services who have their wages determined by state regulation or other methods involving consultation), unless otherwise stated in the notes. The statistics presented in this table result from an ILO data compilation effort (including an annual questionnaire and numerous special enquiries), with contributions from J. Visser. For more information, refer to the [Industrial Relations data (IRdata) database description](https://ilostat.ilo.org/databases/irdata/description/). | A | Annual | ILR_CBCT_RT | Collective bargaining coverage rate |
 
 Table 1c. ‘Table of contents by indicator with search word ’bargaining’’
 {.table}
@@ -185,8 +187,8 @@ toc <- get_ilostat_toc(segment = 'ref_area', search = c('France|Albania', 'Annua
 
 | id | ref_area | ref_area.label | freq | freq.label | data.start | data.end | last.update | n.records |
 |:---|:---|:---|:---|:---|---:|---:|:---|---:|
-| ALB_A | ALB | Albania | A | Annual | 1960 | 2030 | 23/11/2026 10:58:24 | 1248132 |
-| FRA_A | FRA | France | A | Annual | 1955 | 2030 | 17/11/2026 13:27:01 | 2690000 |
+| ALB_A | ALB | Albania | A | Annual | 1960 | 2030 | 06/12/2026 06:58:05 | 1272734 |
+| FRA_A | FRA | France | A | Annual | 1955 | 2030 | 06/12/2026 06:58:05 | 2737475 |
 
 Table 1d. ‘Table of contents by ref_area with search words ’France’ or
 ‘Albania’ and ‘Annual’’ {.table}
@@ -206,13 +208,13 @@ toc <-  dplyr::filter(get_ilostat_toc(), freq == 'M', quiet = TRUE)
 
   
 
-| id | indicator | indicator.label | freq | freq.label |
+| id | indicator | indicator.label | description.label | freq |
 |:---|:---|:---|:---|:---|
-| POP_XWAP_SEX_AGE_NB_M | POP_XWAP_SEX_AGE_NB | Working-age population by sex and age (thousands) | M | Monthly |
-| POP_XWAP_SEX_AGE_EDU_NB_M | POP_XWAP_SEX_AGE_EDU_NB | Working-age population by sex, age and education (thousands) | M | Monthly |
-| POP_XWAP_SEX_AGE_GEO_NB_M | POP_XWAP_SEX_AGE_GEO_NB | Working-age population by sex, age and rural / urban areas (thousands) | M | Monthly |
-| POP_XWAP_SEX_AGE_LMS_NB_M | POP_XWAP_SEX_AGE_LMS_NB | Working-age population by sex, age and labour market status (thousands) | M | Monthly |
-| POP_XWAP_SEX_EDU_NB_M | POP_XWAP_SEX_EDU_NB | Working-age population by sex and education (thousands) | M | Monthly |
+| POP_XWAP_SEX_AGE_NB_M | POP_XWAP_SEX_AGE_NB | Working-age population by sex and age (thousands) | The working-age population is commonly defined as persons aged 15 years and older, but this varies from country to country. For more information, refer to the [Labour Force Statistics (LFS and STLFS) database description](https://ilostat.ilo.org/databases/lfs/description/). | M |
+| POP_XWAP_SEX_AGE_EDU_NB_M | POP_XWAP_SEX_AGE_EDU_NB | Working-age population by sex, age and education (thousands) | **With the aim of promoting international comparability, statistics presented on ILOSTAT are based on standard international definitions wherever feasible and may differ from official national figures.** This series is based on the 13th ICLS definitions. For time series comparability, it includes countries that have implemented the 19th ICLS standards, for which data are also available in the Work Statistics – 19th ICLS (WORK) database. The working-age population is commonly defined as persons aged 15 years and older, but this varies from country to country. Data disaggregated by level of education are provided on the highest level of education completed, classified according to the International Standard Classification of Education (ISCED). Data may have been regrouped from national classifications, which may not be strictly compatible with ISCED. For more information, refer to the [Education and Mismatch Indicators (EMI) database description](https://ilostat.ilo.org/databases/emi/description/). | M |
+| POP_XWAP_SEX_AGE_GEO_NB_M | POP_XWAP_SEX_AGE_GEO_NB | Working-age population by sex, age and rural / urban areas (thousands) | **With the aim of promoting international comparability, statistics presented on ILOSTAT are based on standard international definitions wherever feasible and may differ from official national figures.** This series is based on the 13th ICLS definitions. For time series comparability, it includes countries that have implemented the 19th ICLS standards, for which data are also available in the Work Statistics – 19th ICLS (WORK) database. The working-age population is commonly defined as persons aged 15 years and older, but this varies from country to country. For more information, refer to the [Rural and Urban Labour Market Statistics (RURBAN) database description](https://ilostat.ilo.org/databases/lfs/description/). | M |
+| POP_XWAP_SEX_AGE_LMS_NB_M | POP_XWAP_SEX_AGE_LMS_NB | Working-age population by sex, age and labour market status (thousands) | **With the aim of promoting international comparability, statistics presented on ILOSTAT are based on standard international definitions wherever feasible and may differ from official national figures.** This series is based on the 13th ICLS definitions. For time series comparability, it includes countries that have implemented the 19th ICLS standards, for which data are also available in the Work Statistics – 19th ICLS (WORK) database. The working-age population is commonly defined as persons aged 15 years and older, but this varies from country to country. For more information, refer to the [Labour Force Statistics (LFS and STLFS) database description](https://ilostat.ilo.org/databases/lfs/description/). | M |
+| POP_XWAP_SEX_EDU_NB_M | POP_XWAP_SEX_EDU_NB | Working-age population by sex and education (thousands) | **With the aim of promoting international comparability, statistics presented on ILOSTAT are based on standard international definitions wherever feasible and may differ from official national figures.** This series is based on the 13th ICLS definitions. For time series comparability, it includes countries that have implemented the 19th ICLS standards, for which data are also available in the Work Statistics – 19th ICLS (WORK) database. The working-age population is commonly defined as persons aged 15 years and older, but this varies from country to country. Data disaggregated by level of education are provided on the highest level of education completed, classified according to the International Standard Classification of Education (ISCED). Data may have been regrouped from national classifications, which may not be strictly compatible with ISCED. For more information, refer to the [Education and Mismatch Indicators (EMI) database description](https://ilostat.ilo.org/databases/emi/description/). | M |
 
 Table 1e. Extract, ‘Table of contents by indicator filtered for Monthly
 Short term indicators’ {.table}
@@ -247,9 +249,9 @@ dat <- get_ilostat(id = 'UNE_2UNE_SEX_AGE_NB_A', segment = 'indicator', quiet = 
 
 | ref_area | source  | indicator           | sex   | classif1            | time | obs_value |
 |:---------|:--------|:--------------------|:------|:--------------------|:-----|----------:|
-| AFG      | XA:2198 | UNE_2UNE_SEX_AGE_NB | SEX_T | AGE_YTHADULT_YGE15  | 2027 |  1308.510 |
-| AFG      | XA:2198 | UNE_2UNE_SEX_AGE_NB | SEX_T | AGE_YTHADULT_Y15-24 | 2027 |   582.364 |
-| AFG      | XA:2198 | UNE_2UNE_SEX_AGE_NB | SEX_T | AGE_YTHADULT_YGE25  | 2027 |   726.145 |
+| AFG      | XA:2198 | UNE_2UNE_SEX_AGE_NB | SEX_T | AGE_YTHADULT_YGE15  | 2021 |  1120.886 |
+| AFG      | XA:2198 | UNE_2UNE_SEX_AGE_NB | SEX_T | AGE_YTHADULT_Y15-24 | 2021 |   496.522 |
+| AFG      | XA:2198 | UNE_2UNE_SEX_AGE_NB | SEX_T | AGE_YTHADULT_YGE25  | 2021 |   624.364 |
 
 Table 2a. Extract, ‘Annual unemployment by sex and age, ILO modelled
 estimates, Nov. 2018’ {.table}
@@ -265,9 +267,9 @@ dat <- get_ilostat(id = 'ARM_A', segment = 'ref_area', quiet = TRUE)
 
 | ref_area | source  | indicator           | sex   | classif1           | time | obs_value |
 |:---------|:--------|:--------------------|:------|:-------------------|:-----|----------:|
-| ARM      | XA:1931 | SDG_0111_SEX_AGE_RT | SEX_T | AGE_YTHADULT_YGE15 | 2025 |     0.047 |
-| ARM      | XA:1931 | SDG_0111_SEX_AGE_RT | SEX_T | AGE_YTHADULT_YGE15 | 2024 |     0.212 |
-| ARM      | XA:1931 | SDG_0111_SEX_AGE_RT | SEX_T | AGE_YTHADULT_YGE15 | 2023 |     1.084 |
+| ARM      | XA:1931 | SDG_0111_SEX_AGE_RT | SEX_T | AGE_YTHADULT_YGE15 | 2025 |     0.308 |
+| ARM      | XA:1931 | SDG_0111_SEX_AGE_RT | SEX_T | AGE_YTHADULT_YGE15 | 2024 |     0.348 |
+| ARM      | XA:1931 | SDG_0111_SEX_AGE_RT | SEX_T | AGE_YTHADULT_YGE15 | 2023 |     1.121 |
 
 Table 2b. Extract, ‘Armenia, annual data’ {.table}
 
@@ -289,8 +291,8 @@ dplyr::count(dat, ref_area)
     ## # A tibble: 2 × 2
     ##   ref_area      n
     ##   <chr>     <int>
-    ## 1 AFG      360360
-    ## 2 TTO      375148
+    ## 1 AFG      364083
+    ## 2 TTO      381422
 
   
 
@@ -306,10 +308,10 @@ dplyr::count(dat, indicator)
     ## # A tibble: 4 × 2
     ##   indicator            n
     ##   <chr>            <int>
-    ## 1 CPI_NCPD_COI_RT 677590
-    ## 2 CPI_NCYR_COI_RT 772183
+    ## 1 CPI_NCPD_COI_RT 677933
+    ## 2 CPI_NCYR_COI_RT 772562
     ## 3 CPI_NWGT_COI_RT  41662
-    ## 4 CPI_XCPI_COI_RT 809145
+    ## 4 CPI_XCPI_COI_RT 809537
 
 ## Time format
 
