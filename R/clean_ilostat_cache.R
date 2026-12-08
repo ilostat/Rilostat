@@ -62,11 +62,22 @@ clean_ilostat_cache <- function(cache_dir = getOption("ilostat_cache_dir", file.
 		ref_toc <- bind_rows(ref_toc, 
 						get_ilostat_toc('indicator') %>%
 						select(all_of(c("id", "last.update"))) %>%
-						mutate(eval(parse(text = test)))
+						dplyr::mutate(
+							  last.update = ifelse(
+								substr(.data$last.update, 6, 8) %in% "/20",
+								format(
+								  strptime(.data$last.update, "%d/%m/%Y  %H:%M:%S"),
+								  "%Y%m%dT%H%M%S"
+								),
+								.data$last.update
+							  )
+							)
 						)
 						
-		ref_toc <- filter(ref_toc, eval(parse(text = "id %in% cache_files$id")))	
-	  
+		ref_toc <- dplyr::filter(
+			  ref_toc,
+			  .data$id %in% .env$cache_files$id
+			)
 	  }
 	  
 	 if ("ref_area" %in% cache_files$segment){
@@ -75,14 +86,30 @@ clean_ilostat_cache <- function(cache_dir = getOption("ilostat_cache_dir", file.
 		ref_toc <- bind_rows(ref_toc, 
 						get_ilostat_toc('ref_area') %>%
 						select(all_of(c("id", "last.update"))) %>%
-						mutate(eval(parse(text = test))) 
+						dplyr::mutate(
+							  last.update = ifelse(
+								substr(.data$last.update, 6, 8) %in% "/20",
+								format(
+								  strptime(.data$last.update, "%d/%m/%Y  %H:%M:%S"),
+								  "%Y%m%dT%H%M%S"
+								),
+								.data$last.update
+							  )
+							)
 						)
-		ref_toc <- filter(ref_toc, eval(parse(text = "id %in% cache_files$id")))				
-	  
+		ref_toc <- dplyr::filter(
+			  ref_toc,
+			  .data$id %in% .env$cache_files$id
+			)
 	  }
 	  
-	  cache_files <- filter(cache_files, eval(parse(text = "!paste0(id, last.update) %in% paste0(ref_toc$id, ref_toc$last.update)")))
-	  
+	  cache_files <- dplyr::filter(
+		  cache_files,
+		  !(
+			paste0(.data$id, .data$last.update) %in%
+			  paste0(.env$ref_toc$id, .env$ref_toc$last.update)
+		  )
+		)
 	  if(nrow(cache_files) > 0) {
 	  
 		cache_files <- cache_files$value

@@ -255,22 +255,9 @@ get_ilostat_toc <- function(
   # Preserve existing behavior.
   # ------------------------------------------------------------
 
-  if (!identical(filters, "none")) {
-
-    filters_expr <- filters_ilostat(
-      filters,
-      names(y),
-      fixed
-    )
-
-    if (!is.null(filters_expr)) {
-
-      y <- dplyr::filter(
-        y,
-        eval(parse(text = filters_expr))
-      )
-    }
-  }
+  # Shared data-only filtering; never evaluate a generated R expression.
+  keep <- filters_ilostat(filters, y, fixed)
+  y <- y[keep, , drop = FALSE]
 
   y
 }

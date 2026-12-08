@@ -90,122 +90,110 @@ ilostat_url <- function() {
   paste0(sub("[/\\\\]+$", "", root), "/")
 }
 
-#' Internal utility function to translate and format filters for data processing.
+#' Internal, data-only filter helper.
 #'
-#' Takes user-provided filters (as a list) and converts them into a
-#' string suitable for \code{dplyr::filter} evaluation.
+#' Returns a logical row mask. No user-supplied value is parsed or evaluated
+#' as R source. Values within a component are OR'ed; components are AND'ed.
+#' Partial matching is preserved. fixed = FALSE remains available to trusted
+#' interactive R callers for regular-expression searches.
 #'
-#' @param filters A list of filters provided by the user.
-#' @param dat_name Column names in the target dataset.
-#' @param fixed Logical, whether to use fixed string detection.
-#' @return A character string of the filter expression, or \code{NULL}.
+#' @param filters Named list of filter values, or "none".
+#' @param dat Data frame to filter.
+#' @param fixed Scalar logical controlling literal versus regex matching.
+#' @return Logical vector of length nrow(dat), with no NA values.
 #' @keywords internal
 #' @noRd
-filters_ilostat <- function(
-                        filters,
-                        dat_name,
-                        fixed){
+filters_ilostat <- function(filters, dat, fixed = TRUE) {
 
-  if(!is.list(filters)){
-
-    if(unique(filters == 'none')){
-      filters = list()
-    } else{
-      # Use base R functions explicitly
-      stop("Incorrect filters should be a list or set as 'note'")
-
-    }
-
+  if (!is.data.frame(dat)) {
+    stop("dat must be a data frame.", call. = FALSE)
   }
 
-  newfilter <- list()
+  keep <- rep(TRUE, nrow(dat))
+  if (is.null(filters) || identical(filters, "none")) {
+    return(keep)
+  }
 
-  if (is.list(filters) & !length(filters) == 0){
+  if (!is.list(filters)) {
+    stop("filters must be a named list or 'none'.", call. = FALSE)
+  }
+  if (!length(filters)) {
+    return(keep)
+  }
+  if (!is.logical(fixed) || length(fixed) != 1L || is.na(fixed)) {
+    stop("fixed must be TRUE or FALSE.", call. = FALSE)
+  }
+  if (is.null(names(filters)) || anyNA(names(filters)) ||
+      any(!nzchar(names(filters)))) {
+    stop("Every filter must have a column name.", call. = FALSE)
+  }
 
-    names(filters) <- tolower(names(filters)) # not capital sensitive
+  names(filters) <- tolower(names(filters))
+  if (anyDuplicated(names(filters))) {
+    stop("Duplicate filter columns are not supported.", call. = FALSE)
+  }
 
-    
-    for (i in 1:length(filters)){
+  for (nm in names(filters)) {
 
-	   if(names(filters[i]) %in% 'timefrom'){
+    values <- filters[[nm]]
+    if (is.list(values) || !is.atomic(values) ||
+        !length(values) || anyNA(values)) {
+      stop("Invalid values for filter: ", nm, call. = FALSE)
+    }
+    values <- as.character(values)
+    if (any(!nzchar(values))) {
+      stop("Empty values for filter: ", nm, call. = FALSE)
+    }
 
-        newfilter[[i]] <- paste0("as.numeric(str_sub(time,1,4)) ", '>= ', as.numeric(filters[[i]]))
-
-      } else  if (names(filters[i]) %in% 'timeto'){
-
-        newfilter[[i]] <- paste0("as.numeric(str_sub(time,1,4)) ", '<= ', as.numeric(filters[[i]]))
-
-      } else {
-
-        if(names(filters[i]) %in% dat_name){
-          if(fixed){
-
-          newfilter[[i]] <- paste0(paste0("stringr::str_detect(",  names(filters[i]), ", stringr::fixed('", filters[[i]], "'))"), collapse = ' | ')
-
-        } else {
-
-          newfilter[[i]] <- paste0(paste0("stringr::str_detect(",  names(filters[i]), ", '", filters[[i]], "')"), collapse = ' | ')
-
-        }
-
-        } else {
-
-          message("Variable name: '" ,names(filters[i]), "' , not present on dataset, filters not apply on this variable !")
-
-        }
-
+    if (nm %in% c("timefrom", "timeto")) {
+      if (!"time" %in% names(dat)) {
+        stop("Time column is missing.", call. = FALSE)
       }
-
+      if (length(values) != 1L || !grepl("^[0-9]{4}$", values)) {
+        stop("Invalid four-digit year for: ", nm, call. = FALSE)
+      }
+      years <- suppressWarnings(as.integer(substr(as.character(dat[["time"]]), 1L, 4L)))
+      bound <- as.integer(values)
+      matched <- if (nm == "timefrom") years >= bound else years <= bound
+      keep <- keep & !is.na(matched) & matched
+      next
     }
+
+    if (!nm %in% names(dat)) {
+      stop("Unknown filter column: ", nm, call. = FALSE)
+    }
+
+    x <- as.character(dat[[nm]])
+    selected <- rep(FALSE, nrow(dat))
+
+    # Explicit OR for multiple values, preserving partial matching.
+    for (value in values) {
+      matched <- if (fixed) {
+        stringr::str_detect(x, stringr::fixed(value))
+      } else {
+        stringr::str_detect(x, value)
+      }
+      selected <- selected | (!is.na(matched) & matched)
+    }
+
+    keep <- keep & selected
   }
 
-  if(length(newfilter)>0){
-
-    newfilter <- paste0("(", unlist(newfilter),")", collapse = " & ")
-
-  } else {
-
-    newfilter <- NULL
-
-  }
-
-  newfilter
+  keep
 }
 
 
-
-#' Internal function to run Shiny apps stored remotely.
+#' Disabled legacy helper that evaluated downloaded Shiny application code.
 #'
-#' Downloads and executes the GLOBAL.R, UI.R, and SERVER.R files for a given app.
-#'
-#' @param name The name of the Shiny app directory.
+#' Executing R scripts retrieved from remote data locations is not a safe
+#' library feature. If needed, restore this capability separately using
+#' reviewed, locally packaged applications without parsing external text.
 #' @keywords internal
 #' @noRd
 .runapps <- function(name) {
-
-  production_status <- FALSE
-
-	myGlobal 	<- read_lines(paste0(ilostat_url(), 'apps/',name,'/GLOBAL.r'))
-	myUi 		<- read_lines(paste0(ilostat_url(), 'apps/',name,'/UI.r'))
-	myServer 	<- read_lines(paste0(ilostat_url(), 'apps/',name,'/SERVER.r'))
- 
-  # Execute the Shiny app
-  shiny::runApp(
-    appDir  = list(
-      global =  eval(parse(text = myGlobal)),
-      ui = function() {
-        eval(parse(text = myUi)) 
-      },
-      server = function(input, output, session) {
-         eval(parse(text = myServer)) 
-      }
-    ),
-    port = 3838,
-    launch.browser = FALSE,
-    host = "127.0.0.1",
-    workerId = "",
-    quiet = FALSE,
-    display.mode = "normal"
+  stop(
+    "Remote Shiny application code execution is disabled in Rilostat.",
+    call. = FALSE
   )
 }
 

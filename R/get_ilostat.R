@@ -48,10 +48,8 @@
 #'        \code{"sav"}, \code{"sas7bdat"}. useful for getting ilostat dataset directly on the \code{cache_dir} without R.  
 #' 			Can be set also with options(ilostat_cache_format = "dta"),  
 #' @param back a logical; if TRUE (default) return a data frame, otherwise only write to cache,
-#' @param cmd a character, R expression use for manipulate internal data frame \code{dat} object applied to each datasets retrieved 
-#         after filters and type setting. Manipulation should return data.frame \code{"none"} (default),
-#'        If use, \code{cache} is set to FALSE. see examples. 
-#'        This argument uses non-standard evaluation and should be used with care.
+#' @param cmd Deprecated and disabled for security. Only \code{"none"} is accepted.
+#'        Apply custom transformations to the returned data frame in R instead.
 #' @param quiet a logical, if \code{TRUE} , don't return message from processing, \code{FALSE} (default).
 #' 			Can be set also with options(ilostat_quiet = TRUE), 
 #' @author David Bescond \email{bescond@ilo.org} 
@@ -132,7 +130,8 @@
 #'
 #' ############# advanced manipulation
 #'
-#'  dat <- get_ilostat("UNE_TUNE_SEX_AGE_NB_A", cmd = "dat %>% count(ref_area)", quiet = TRUE)
+#'  dat <- get_ilostat("UNE_TUNE_SEX_AGE_NB_A", quiet = TRUE)
+#'  dat <- dplyr::count(dat, ref_area)
 #'  label_ilostat(dat, code = "ref_area")
 #'
 #'  clean_ilostat_cache()
@@ -165,6 +164,25 @@ get_ilostat <- function(id,
   
     ref_id <- unique(id)
   
+  }
+
+  # Prevent path traversal in local RDS lookups and cache file names.
+  ref_id <- as.character(ref_id)
+  if (!length(ref_id) || anyNA(ref_id) ||
+      any(!grepl("^[A-Za-z0-9_]+$", ref_id))) {
+    stop("Invalid ILOSTAT dataset id.", call. = FALSE)
+  }
+  if (!is.character(segment) || length(segment) != 1L ||
+      is.na(segment) || !segment %in% c("indicator", "ref_area")) {
+    stop("Invalid ILOSTAT segment.", call. = FALSE)
+  }
+
+  # The old cmd argument parsed and executed arbitrary R source.
+  # Reject it BEFORE loading any data rather than silently ignoring it.
+  if (!is.character(cmd) || length(cmd) != 1L ||
+      is.na(cmd) || !identical(cmd, "none")) {
+    stop("The cmd argument has been disabled. Transform the returned data in R.",
+         call. = FALSE)
   }
  
 
@@ -621,23 +639,9 @@ if (!from_processed_cache) {
     return(NULL)
   }
 
-  # Apply user filters after data retrieval and time conversion.
-  if (!identical(filters, "none")) {
-
-    filters_expr <- filters_ilostat(
-      filters,
-      names(dat),
-      fixed
-    )
-
-    if (!is.null(filters_expr)) {
-
-      dat <- dat %>%
-        dplyr::filter(
-          !!rlang::parse_expr(filters_expr)
-        )
-    }
-  }
+  # Apply filters as data-only row masks. Never parse HTTP or R-client values.
+  keep <- filters_ilostat(filters, dat, fixed)
+  dat <- dat[keep, , drop = FALSE]
 
   # ------------------------------------------------------------
   # LATEST YEAR: preserve the first period in existing row order,
@@ -663,17 +667,7 @@ if (!from_processed_cache) {
     dat <- dplyr::select(dat, -dplyr::all_of(code_cols))
   }
 
-  # Preserve legacy cmd behavior.
-  if (!identical(cmd, "none")) {
-
-    try(
-      dat <- rlang::eval_tidy(
-        rlang::parse_expr(cmd),
-        data = list(dat = dat)
-      ),
-      silent = TRUE
-    )
-  }
+  # No cmd execution here: get_ilostat() rejects non-default cmd at entry.
 
 
 
@@ -703,6 +697,15 @@ get_ilostat_raw <- function(id,
                             cache_format,
                             quiet,
                             best_source_vec = NULL) {
+
+  if (!is.character(id) || length(id) != 1L || is.na(id) ||
+      !grepl("^[A-Za-z0-9_]+$", id)) {
+    stop("Invalid ILOSTAT dataset id.", call. = FALSE)
+  }
+  if (!is.character(segment) || length(segment) != 1L ||
+      is.na(segment) || !segment %in% c("indicator", "ref_area")) {
+    stop("Invalid ILOSTAT segment.", call. = FALSE)
+  }
 
   backend <- tolower(
     Sys.getenv("ILOSTAT_BACKEND", unset = "remote")
