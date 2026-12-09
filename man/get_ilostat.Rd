@@ -85,9 +85,8 @@ The \code{NULL} (default) uses and creates
 
 \item{back}{a logical; if TRUE (default) return a data frame, otherwise only write to cache,}
 
-\item{cmd}{a character, R expression use for manipulate internal data frame \code{dat} object applied to each datasets retrieved 
-If use, \code{cache} is set to FALSE. see examples. 
-This argument uses non-standard evaluation and should be used with care.}
+\item{cmd}{Deprecated and disabled for security. Only \code{"none"} is accepted.
+Apply custom transformations to the returned data frame in R instead.}
 
 \item{quiet}{a logical, if \code{TRUE} , don't return message from processing, \code{FALSE} (default).
 Can be set also with options(ilostat_quiet = TRUE),}
@@ -172,7 +171,8 @@ Download datasets from ilostat \url{https://ilostat.ilo.org} via bulk download f
 
 ############# advanced manipulation
 
- dat <- get_ilostat("UNE_TUNE_SEX_AGE_NB_A", cmd = "dat \%>\% count(ref_area)", quiet = TRUE)
+ dat <- get_ilostat("UNE_TUNE_SEX_AGE_NB_A", quiet = TRUE)
+ dat <- dplyr::count(dat, ref_area)
  label_ilostat(dat, code = "ref_area")
 
  clean_ilostat_cache()

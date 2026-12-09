@@ -56,6 +56,7 @@ https://ilostat.ilo.org/data/bulk/."><!-- Global site tag (gtag.js) - Google Ana
 <span>  time_format <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"ilostat_time_format"</span>, <span class="st">"raw"</span><span class="op">)</span>,</span>
 <span>  filters <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"ilostat_filter"</span>, <span class="st">"none"</span><span class="op">)</span>,</span>
 <span>  best_source <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"ilostat_best_source"</span>, <span class="st">"yes"</span><span class="op">)</span>,</span>
+<span>  latestyear <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"ilostat_latestyear"</span>, <span class="cn">FALSE</span><span class="op">)</span>,</span>
 <span>  fixed <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"ilostat_fixed"</span>, <span class="cn">TRUE</span><span class="op">)</span>,</span>
 <span>  cache <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"ilostat_cache"</span>, <span class="cn">TRUE</span><span class="op">)</span>,</span>
 <span>  cache_update <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"ilostat_cache_update"</span>, <span class="cn">TRUE</span><span class="op">)</span>,</span>
@@ -114,6 +115,15 @@ enough but equivalent to <code>list(sex = "SEX_T")</code>. Additional options:</
 <dd><p>a character; <code>"yes"</code> (default) to get secondary source if exist <code>"all"</code>, <code>"no"</code> for secondary only.</p></dd>
 
 
+<dt id="arg-latestyear">latestyear<a class="anchor" aria-label="anchor" href="#arg-latestyear"></a></dt>
+<dd><p>A logical; if <code>TRUE</code>, retain observations
+from the latest available time period for each combination of
+reference area and indicator, after applying the requested filters.
+Defaults to <code>FALSE</code>, which returns all available periods.
+Assumes observations are ordered by descending time.
+Can also be set using <code>options(ilostat_latestyear = TRUE)</code>.</p></dd>
+
+
 <dt id="arg-fixed">fixed<a class="anchor" aria-label="anchor" href="#arg-fixed"></a></dt>
 <dd><p>a logical, if <code>TRUE</code> (default), filters arguments pattern is a string to be matched as is,
 Change to <code>FALSE</code> if more complex regex matching is needed.</p></dd>
@@ -150,9 +160,8 @@ The <code>NULL</code> (default) uses and creates
 
 
 <dt id="arg-cmd">cmd<a class="anchor" aria-label="anchor" href="#arg-cmd"></a></dt>
-<dd><p>a character, R expression use for manipulate internal data frame <code>dat</code> object applied to each datasets retrieved
-If use, <code>cache</code> is set to FALSE. see examples.
-This argument uses non-standard evaluation and should be used with care.</p></dd>
+<dd><p>Deprecated and disabled for security. Only <code>"none"</code> is accepted.
+Apply custom transformations to the returned data frame in R instead.</p></dd>
 
 
 <dt id="arg-quiet">quiet<a class="anchor" aria-label="anchor" href="#arg-quiet"></a></dt>
@@ -200,61 +209,61 @@ ilostat bulk download facility user guidelines <a href="https://ilostat.ilo.org/
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
-<span class="r-in"><span><span class="co">############# get simple dataset</span></span></span>
-<span class="r-in"><span> <span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu">get_ilostat</span><span class="op">(</span><span class="st">"UNE_TUNE_SEX_AGE_NB_A"</span><span class="op">)</span></span></span>
-<span class="r-in"><span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">dat</span><span class="op">)</span></span></span>
-<span class="r-in"><span> <span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu">get_ilostat</span><span class="op">(</span><span class="st">"NZL_Q"</span>, segment <span class="op">=</span> <span class="st">"ref_area"</span><span class="op">)</span></span></span>
-<span class="r-in"><span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">dat</span><span class="op">)</span></span></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span> <span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"r_cache"</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span> <span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu">get_ilostat</span><span class="op">(</span><span class="st">"UNE_TUNE_SEX_AGE_NB_A"</span>, </span></span>
-<span class="r-in"><span>                  cache_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"r_cache"</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">dat</span><span class="op">)</span></span></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span> <span class="fu"><a href="clean_ilostat_cache.html">clean_ilostat_cache</a></span><span class="op">(</span>cache_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"r_cache"</span><span class="op">)</span><span class="op">)</span> </span></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>ilostat_update <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
-<span class="r-in"><span> <span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu">get_ilostat</span><span class="op">(</span><span class="st">"UNE_TUNE_SEX_AGE_NB_A"</span><span class="op">)</span></span></span>
-<span class="r-in"><span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">dat</span><span class="op">)</span></span></span>
-<span class="r-in"><span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>ilostat_update <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
-<span class="r-in"><span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>ilostat_cache_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"r_cache"</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span> <span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu">get_ilostat</span><span class="op">(</span><span class="st">"UNE_TUNE_SEX_AGE_NB_A"</span><span class="op">)</span></span></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span> <span class="fu"><a href="clean_ilostat_cache.html">clean_ilostat_cache</a></span><span class="op">(</span><span class="op">)</span> </span></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co">############# get multiple datasets</span></span></span>
-<span class="r-in"><span> <span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu">get_ilostat</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"CPI_ACPI_COI_RT_M"</span>, <span class="st">"CPI_ACPI_COI_RT_Q"</span><span class="op">)</span>, cache <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
-<span class="r-in"><span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">dat</span><span class="op">)</span></span></span>
-<span class="r-in"><span> <span class="va">toc</span> <span class="op">&lt;-</span> <span class="fu"><a href="get_ilostat_toc.html">get_ilostat_toc</a></span><span class="op">(</span>search <span class="op">=</span> <span class="st">"CPI_"</span><span class="op">)</span></span></span>
-<span class="r-in"><span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">toc</span><span class="op">)</span></span></span>
-<span class="r-in"><span> <span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu">get_ilostat</span><span class="op">(</span><span class="va">toc</span>, cache <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> <span class="co">#id as a tibble</span></span></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co">############# get datasets with filters</span></span></span>
-<span class="r-in"><span> <span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu">get_ilostat</span><span class="op">(</span>id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"UNE_TUNE_SEX_AGE_NB_A"</span>, <span class="st">"EMP_TEMP_SEX_AGE_NB_A"</span><span class="op">)</span>, </span></span>
-<span class="r-in"><span>         filters <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>  ref_area <span class="op">=</span> <span class="st">"FRA"</span>, </span></span>
-<span class="r-in"><span>         classif1 <span class="op">=</span> <span class="st">"_YGE15"</span>, </span></span>
-<span class="r-in"><span>         time <span class="op">=</span> <span class="st">"2016"</span>,</span></span>
-<span class="r-in"><span>         sex <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"T"</span>, <span class="st">"SEX_F"</span><span class="op">)</span><span class="op">)</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
-<span class="r-in"><span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">dat</span><span class="op">)</span></span></span>
-<span class="r-in"><span> <span class="fu"><a href="clean_ilostat_cache.html">clean_ilostat_cache</a></span><span class="op">(</span><span class="op">)</span> </span></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co">############# store in other format</span></span></span>
-<span class="r-in"><span> <span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"ilostat"</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span> <span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu">get_ilostat</span><span class="op">(</span><span class="st">"UNE_TUNE_SEX_AGE_NB_A"</span>, </span></span>
-<span class="r-in"><span>                  cache_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"r_cache"</span><span class="op">)</span>, cache_format <span class="op">=</span> <span class="st">"csv"</span><span class="op">)</span></span></span>
-<span class="r-in"><span> <span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu">get_ilostat</span><span class="op">(</span><span class="st">"UNE_TUNE_SEX_AGE_NB_A"</span>, </span></span>
-<span class="r-in"><span>                  cache_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"r_cache"</span><span class="op">)</span>, cache_format <span class="op">=</span> <span class="st">"dta"</span><span class="op">)</span></span></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co">############# advanced manipulation</span></span></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span> <span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu">get_ilostat</span><span class="op">(</span><span class="st">"UNE_TUNE_SEX_AGE_NB_A"</span>, cmd <span class="op">=</span> <span class="st">"dat %&gt;% count(ref_area)"</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
-<span class="r-in"><span> <span class="fu"><a href="label_ilostat.html">label_ilostat</a></span><span class="op">(</span><span class="va">dat</span>, code <span class="op">=</span> <span class="st">"ref_area"</span><span class="op">)</span></span></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span> <span class="fu"><a href="clean_ilostat_cache.html">clean_ilostat_cache</a></span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
-</code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span>
+<span><span class="co">############# get simple dataset</span></span>
+<span> <span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu">get_ilostat</span><span class="op">(</span><span class="st">"UNE_TUNE_SEX_AGE_NB_A"</span><span class="op">)</span></span>
+<span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">dat</span><span class="op">)</span></span>
+<span> <span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu">get_ilostat</span><span class="op">(</span><span class="st">"NZL_Q"</span>, segment <span class="op">=</span> <span class="st">"ref_area"</span><span class="op">)</span></span>
+<span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">dat</span><span class="op">)</span></span>
+<span></span>
+<span> <span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"r_cache"</span><span class="op">)</span><span class="op">)</span></span>
+<span> <span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu">get_ilostat</span><span class="op">(</span><span class="st">"UNE_TUNE_SEX_AGE_NB_A"</span>, </span>
+<span>                  cache_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"r_cache"</span><span class="op">)</span><span class="op">)</span></span>
+<span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">dat</span><span class="op">)</span></span>
+<span></span>
+<span> <span class="fu"><a href="clean_ilostat_cache.html">clean_ilostat_cache</a></span><span class="op">(</span>cache_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"r_cache"</span><span class="op">)</span><span class="op">)</span> </span>
+<span></span>
+<span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>ilostat_update <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span> <span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu">get_ilostat</span><span class="op">(</span><span class="st">"UNE_TUNE_SEX_AGE_NB_A"</span><span class="op">)</span></span>
+<span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">dat</span><span class="op">)</span></span>
+<span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>ilostat_update <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>ilostat_cache_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"r_cache"</span><span class="op">)</span><span class="op">)</span></span>
+<span> <span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu">get_ilostat</span><span class="op">(</span><span class="st">"UNE_TUNE_SEX_AGE_NB_A"</span><span class="op">)</span></span>
+<span></span>
+<span> <span class="fu"><a href="clean_ilostat_cache.html">clean_ilostat_cache</a></span><span class="op">(</span><span class="op">)</span> </span>
+<span></span>
+<span><span class="co">############# get multiple datasets</span></span>
+<span> <span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu">get_ilostat</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"CPI_ACPI_COI_RT_M"</span>, <span class="st">"CPI_ACPI_COI_RT_Q"</span><span class="op">)</span>, cache <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">dat</span><span class="op">)</span></span>
+<span> <span class="va">toc</span> <span class="op">&lt;-</span> <span class="fu"><a href="get_ilostat_toc.html">get_ilostat_toc</a></span><span class="op">(</span>search <span class="op">=</span> <span class="st">"CPI_"</span><span class="op">)</span></span>
+<span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">toc</span><span class="op">)</span></span>
+<span> <span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu">get_ilostat</span><span class="op">(</span><span class="va">toc</span>, cache <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> <span class="co">#id as a tibble</span></span>
+<span></span>
+<span><span class="co">############# get datasets with filters</span></span>
+<span> <span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu">get_ilostat</span><span class="op">(</span>id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"UNE_TUNE_SEX_AGE_NB_A"</span>, <span class="st">"EMP_TEMP_SEX_AGE_NB_A"</span><span class="op">)</span>, </span>
+<span>         filters <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>  ref_area <span class="op">=</span> <span class="st">"FRA"</span>, </span>
+<span>         classif1 <span class="op">=</span> <span class="st">"_YGE15"</span>, </span>
+<span>         time <span class="op">=</span> <span class="st">"2016"</span>,</span>
+<span>         sex <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"T"</span>, <span class="st">"SEX_F"</span><span class="op">)</span><span class="op">)</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">dat</span><span class="op">)</span></span>
+<span> <span class="fu"><a href="clean_ilostat_cache.html">clean_ilostat_cache</a></span><span class="op">(</span><span class="op">)</span> </span>
+<span></span>
+<span><span class="co">############# store in other format</span></span>
+<span> <span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"ilostat"</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span> <span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu">get_ilostat</span><span class="op">(</span><span class="st">"UNE_TUNE_SEX_AGE_NB_A"</span>, </span>
+<span>                  cache_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"r_cache"</span><span class="op">)</span>, cache_format <span class="op">=</span> <span class="st">"csv"</span><span class="op">)</span></span>
+<span> <span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu">get_ilostat</span><span class="op">(</span><span class="st">"UNE_TUNE_SEX_AGE_NB_A"</span>, </span>
+<span>                  cache_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"r_cache"</span><span class="op">)</span>, cache_format <span class="op">=</span> <span class="st">"dta"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co">############# advanced manipulation</span></span>
+<span></span>
+<span> <span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu">get_ilostat</span><span class="op">(</span><span class="st">"UNE_TUNE_SEX_AGE_NB_A"</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span> <span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/count.html" class="external-link">count</a></span><span class="op">(</span><span class="va">dat</span>, <span class="va">ref_area</span><span class="op">)</span></span>
+<span> <span class="fu"><a href="label_ilostat.html">label_ilostat</a></span><span class="op">(</span><span class="va">dat</span>, code <span class="op">=</span> <span class="st">"ref_area"</span><span class="op">)</span></span>
+<span></span>
+<span> <span class="fu"><a href="clean_ilostat_cache.html">clean_ilostat_cache</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="op">}</span> <span class="co"># }</span></span></code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
