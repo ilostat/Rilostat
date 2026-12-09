@@ -139,7 +139,7 @@ toc <- get_ilostat_toc(segment = 'ref_area', lang = 'es', quiet = TRUE)
 
 | id | ref_area | ref_area.label | freq | freq.label | data.start | data.end | last.update | n.records |
 |:---|:---|:---|:---|:---|---:|---:|:---|---:|
-| AFG_A | AFG | Afganistán | A | Anual | 1979 | 2030 | 06/12/2026 06:58:05 | 364083 |
+| AFG_A | AFG | Afganistán | A | Anual | 1979 | 2030 | 06/12/2026 06:58:05 | 365193 |
 | AFG_Q | AFG | Afganistán | Q | Trimestral | 2005 | 2024 | 05/03/2026 17:35:54 | 2903 |
 | AFG_M | AFG | Afganistán | M | Mensual | 2005 | 2025 | 13/02/2026 13:22:29 | 8742 |
 
@@ -188,7 +188,7 @@ toc <- get_ilostat_toc(segment = 'ref_area', search = c('France|Albania', 'Annua
 | id | ref_area | ref_area.label | freq | freq.label | data.start | data.end | last.update | n.records |
 |:---|:---|:---|:---|:---|---:|---:|:---|---:|
 | ALB_A | ALB | Albania | A | Annual | 1960 | 2030 | 06/12/2026 06:58:05 | 1272734 |
-| FRA_A | FRA | France | A | Annual | 1955 | 2030 | 06/12/2026 06:58:05 | 2737475 |
+| FRA_A | FRA | France | A | Annual | 1955 | 2030 | 06/12/2026 06:58:05 | 2754647 |
 
 Table 1d. ‘Table of contents by ref_area with search words ’France’ or
 ‘Albania’ and ‘Annual’’ {.table}
@@ -291,7 +291,7 @@ dplyr::count(dat, ref_area)
     ## # A tibble: 2 × 2
     ##   ref_area      n
     ##   <chr>     <int>
-    ## 1 AFG      364083
+    ## 1 AFG      365193
     ## 2 TTO      381422
 
   
