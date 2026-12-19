@@ -31,7 +31,7 @@
 #' @importFrom utils download.file packageVersion
 #' @importFrom data.table fread fwrite
 #' @importFrom stats setNames
-#' @importFrom rlang .data
+#' @importFrom rlang .data .env
 #' @importFrom httr2 request req_headers req_perform resp_body_raw resp_status req_timeout
 #' @examples
 #' \dontrun{

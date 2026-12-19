@@ -9,48 +9,69 @@ export(get_ilostat_sdmx)
 export(get_ilostat_toc)
 export(label_ilostat)
 export(runapp_ilostat)
-importFrom(data.table,fread)
-importFrom(data.table,fwrite)
-importFrom(dplyr,"%>%")
-importFrom(dplyr,across)
-importFrom(dplyr,bind_rows)
-importFrom(dplyr,distinct)
-importFrom(dplyr,filter)
-importFrom(dplyr,group_by)
-importFrom(dplyr,mutate)
-importFrom(dplyr,select)
-importFrom(dplyr,ungroup)
-importFrom(haven,read_dta)
-importFrom(haven,read_sas)
-importFrom(haven,read_sav)
-importFrom(haven,write_dta)
-importFrom(haven,write_sas)
-importFrom(haven,write_sav)
-importFrom(httr2,req_headers)
-importFrom(httr2,req_perform)
-importFrom(httr2,req_timeout)
-importFrom(httr2,request)
-importFrom(httr2,resp_body_raw)
-importFrom(httr2,resp_status)
-importFrom(readr,col_character)
-importFrom(readr,col_double)
-importFrom(readr,cols)
-importFrom(readr,read_csv)
-importFrom(readr,read_lines)
-importFrom(readr,read_rds)
-importFrom(rlang,.data)
+importFrom(data.table,
+  fread,
+  fwrite
+)
+importFrom(dplyr,
+  "%>%",
+  across,
+  bind_rows,
+  distinct,
+  filter,
+  group_by,
+  mutate,
+  select,
+  ungroup
+)
+importFrom(haven,
+  read_dta,
+  read_sas,
+  read_sav,
+  write_dta,
+  write_sas,
+  write_sav
+)
+importFrom(httr2,
+  req_headers,
+  req_perform,
+  req_timeout,
+  request,
+  resp_body_raw,
+  resp_status
+)
+importFrom(readr,
+  col_character,
+  col_double,
+  cols,
+  read_csv,
+  read_lines,
+  read_rds
+)
+importFrom(rlang,
+  .data,
+  .env
+)
 importFrom(stats,setNames)
-importFrom(stringr,fixed)
-importFrom(stringr,str_c)
-importFrom(stringr,str_detect)
-importFrom(stringr,str_replace)
-importFrom(stringr,str_split)
-importFrom(stringr,str_sub)
-importFrom(tibble,as_tibble)
-importFrom(tibble,is_tibble)
-importFrom(tidyselect,all_of)
-importFrom(tidyselect,contains)
-importFrom(tidyselect,where)
-importFrom(utils,available.packages)
-importFrom(utils,download.file)
-importFrom(utils,packageVersion)
+importFrom(stringr,
+  fixed,
+  str_c,
+  str_detect,
+  str_replace,
+  str_split,
+  str_sub
+)
+importFrom(tibble,
+  as_tibble,
+  is_tibble
+)
+importFrom(tidyselect,
+  all_of,
+  contains,
+  where
+)
+importFrom(utils,
+  available.packages,
+  download.file,
+  packageVersion
+)

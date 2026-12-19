@@ -2,8 +2,8 @@ Package: Rilostat
 Type: Package
 Language: en-GB
 Title: Access and Manipulation of ILOSTAT Labour Statistics
-Version: 2.5.2
-Date: 2026-11-23
+Version: 2.5.3
+Date: 2026-12-19
 Authors@R: c(
   person("David", "Bescond", role = c("aut", "cre"),
          email = "bescond@ilo.org",
@@ -47,4 +47,4 @@ BugReports: https://github.com/ilostat/Rilostat/issues
 Encoding: UTF-8
 Config/testthat/edition: 3
 LazyData: true
-Config/roxygen2/version: 8.0.0
+Config/roxygen2/version: 8.1.2

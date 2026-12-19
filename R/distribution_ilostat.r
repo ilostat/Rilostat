@@ -59,12 +59,12 @@ distribution_ilostat <- function(x, var, .keep = FALSE, quiet = getOption("ilost
   out <- x %>%
     dplyr::group_by(across(all_of(ref_col))) %>%
     dplyr::mutate(
-      obs_value = if (all(is.na(obs_value) | obs_value == 0)) {
-        obs_value
-      } else {
-        obs_value / max(obs_value, na.rm = TRUE) * 100
-      }
-    ) %>%
+      obs_value = if (all(is.na(.data$obs_value) | .data$obs_value == 0)) {
+			.data$obs_value
+		} else {
+		.data$obs_value / max(.data$obs_value, na.rm = TRUE) * 100
+		}
+		) %>%
     dplyr::ungroup()
 
   if (.keep) {
