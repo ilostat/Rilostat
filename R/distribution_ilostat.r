@@ -32,38 +32,39 @@
 #' }
 #' @export
 
-distribution_ilostat <- function(x, var, .keep = FALSE, quiet = getOption('ilostat_quiet', TRUE)) {
+distribution_ilostat <- function(x, var, .keep = FALSE, quiet = getOption("ilostat_quiet", TRUE)) {
 
-  # validation
-  if (length(var) != 1 || !tolower(var) %in% c("sex", "classif1", "classif2")) {
+  # Validation
+  if (length(var) != 1L || !tolower(var) %in% c("sex", "classif1", "classif2")) {
     warning("var must be one of: 'sex', 'classif1', 'classif2'. Returning input unchanged.")
     return(x)
   }
 
   var <- tolower(var)
 
-  if(!quiet) {message(
-    paste0(
-      "Processing of ",
-      paste(unique(x[["indicator"]]), collapse = ", "),
-      "... distribution by ", var
+  if (!quiet) {
+    message(
+      paste0(
+        "Processing of ",
+        paste(unique(x[["indicator"]]), collapse = ", "),
+        "... distribution by ", var
+      )
     )
-  )}
+  }
 
-  # reference columns present in data
-  ref_col <- ilostat_cols_ref[ilostat_cols_ref %in% names(x)]
-  ref_col <- setdiff(ref_col, var)[1]
+  # Identify grouping keys
+  ref_col <- setdiff(intersect(ilostat_cols_key, names(x)), var)
 
-  # computation
+  # Computation
   out <- x %>%
     dplyr::group_by(across(all_of(ref_col))) %>%
-	dplyr::mutate(
-	  obs_value = dplyr::if_else(
-		!is.na(.data$obs_value) & .data$obs_value != 0,
-		.data$obs_value / max(.data$obs_value, na.rm = TRUE) * 100,
-		.data$obs_value
-	  )
-	) %>%
+    dplyr::mutate(
+      obs_value = if (all(is.na(obs_value) | obs_value == 0)) {
+        obs_value
+      } else {
+        obs_value / max(obs_value, na.rm = TRUE) * 100
+      }
+    ) %>%
     dplyr::ungroup()
 
   if (.keep) {

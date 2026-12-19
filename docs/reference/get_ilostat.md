@@ -14,6 +14,7 @@ get_ilostat(
   time_format = getOption("ilostat_time_format", "raw"),
   filters = getOption("ilostat_filter", "none"),
   best_source = getOption("ilostat_best_source", "yes"),
+  latestyear = getOption("ilostat_latestyear", FALSE),
   fixed = getOption("ilostat_fixed", TRUE),
   cache = getOption("ilostat_cache", TRUE),
   cache_update = getOption("ilostat_cache_update", TRUE),
@@ -78,6 +79,15 @@ get_ilostat(
   a character; `"yes"` (default) to get secondary source if exist
   `"all"`, `"no"` for secondary only.
 
+- latestyear:
+
+  A logical; if `TRUE`, retain observations from the latest available
+  time period for each combination of reference area and indicator,
+  after applying the requested filters. Defaults to `FALSE`, which
+  returns all available periods. Assumes observations are ordered by
+  descending time. Can also be set using
+  `options(ilostat_latestyear = TRUE)`.
+
 - fixed:
 
   a logical, if `TRUE` (default), filters arguments pattern is a string
@@ -118,10 +128,8 @@ get_ilostat(
 
 - cmd:
 
-  a character, R expression use for manipulate internal data frame `dat`
-  object applied to each datasets retrieved If use, `cache` is set to
-  FALSE. see examples. This argument uses non-standard evaluation and
-  should be used with care.
+  Deprecated and disabled for security. Only `"none"` is accepted. Apply
+  custom transformations to the returned data frame in R instead.
 
 - quiet:
 
@@ -222,7 +230,8 @@ if (FALSE) { # \dontrun{
 
 ############# advanced manipulation
 
- dat <- get_ilostat("UNE_TUNE_SEX_AGE_NB_A", cmd = "dat %>% count(ref_area)", quiet = TRUE)
+ dat <- get_ilostat("UNE_TUNE_SEX_AGE_NB_A", quiet = TRUE)
+ dat <- dplyr::count(dat, ref_area)
  label_ilostat(dat, code = "ref_area")
 
  clean_ilostat_cache()

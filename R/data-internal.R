@@ -39,3 +39,27 @@ ilostat_cols_ref <- c("ref_area", "ref_area.label", "source", "source.label", "i
                       "note_indicator", "note_indicator.label", "note_source", 
                       "note_source.label")
 					  
+
+
+
+# ILOSTAT observation identification keys
+ilostat_cols_key <- c(
+  "ref_area",
+  "source",
+  "indicator",
+  "sex",
+  "classif1",
+  "classif2",
+  "time"
+)
+
+# ILOSTAT observation value
+ilostat_cols_value <- "obs_value"
+
+# ILOSTAT observation metadata
+ilostat_cols_meta <- setdiff(
+  ilostat_cols_ref,
+  c(ilostat_cols_key, ilostat_cols_value)
+)
+
+
