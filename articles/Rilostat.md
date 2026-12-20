@@ -308,10 +308,10 @@ dplyr::count(dat, indicator)
     ## # A tibble: 4 × 2
     ##   indicator            n
     ##   <chr>            <int>
-    ## 1 CPI_NCPD_COI_RT 677960
-    ## 2 CPI_NCYR_COI_RT 772590
+    ## 1 CPI_NCPD_COI_RT 678499
+    ## 2 CPI_NCYR_COI_RT 773194
     ## 3 CPI_NWGT_COI_RT  41662
-    ## 4 CPI_XCPI_COI_RT 809565
+    ## 4 CPI_XCPI_COI_RT 810187
 
 ## Time format
 
