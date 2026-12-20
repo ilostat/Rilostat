@@ -15,7 +15,7 @@ https://ilostat.ilo.org/data/bulk/."><!-- Global site tag (gtag.js) - Google Ana
 
     <a class="navbar-brand me-2" href="../index.html">Rilostat</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.5.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -136,27 +136,19 @@ Can be set also with options(ilostat_cache = FALSE),</p></dd>
 
 
 <dt id="arg-cache-update">cache_update<a class="anchor" aria-label="anchor" href="#arg-cache-update"></a></dt>
-<dd><p>a logical whether to update cache. Check cache update with last.update attribute store on the cache file name
- and the one from the table of contents. Can be set also with
-options(ilostat_cache_update = FALSE). Default is <code>TRUE</code>,</p></dd>
+<dd><p>Validate metadata daily and compare the native dataset publication version when TRUE.</p></dd>
 
 
 <dt id="arg-cache-dir">cache_dir<a class="anchor" aria-label="anchor" href="#arg-cache-dir"></a></dt>
-<dd><p>a path to a cache directory. The directory has to exist.
-The <code>NULL</code> (default) uses and creates
-'ilostat' directory in the temporary directory from
-<code><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></code>. The directory can also be set with
-<code>option</code> ilostat_cache_dir,</p></dd>
+<dd><p>Cache root; NULL uses the persistent user cache directory.</p></dd>
 
 
 <dt id="arg-cache-format">cache_format<a class="anchor" aria-label="anchor" href="#arg-cache-format"></a></dt>
-<dd><p>a character, format to store on the cache <code>"rds"</code> (default), but also <code>"csv"</code>, <code>"dta"</code>,
-<code>"sav"</code>, <code>"sas7bdat"</code>. useful for getting ilostat dataset directly on the <code>cache_dir</code> without R.
-     Can be set also with options(ilostat_cache_format = "dta"),</p></dd>
+<dd><p>Native cache always uses RDS. Other supported formats (csv, dta, sav, sas7bdat) are separate exports when cache is TRUE.</p></dd>
 
 
 <dt id="arg-back">back<a class="anchor" aria-label="anchor" href="#arg-back"></a></dt>
-<dd><p>a logical; if TRUE (default) return a data frame, otherwise only write to cache,</p></dd>
+<dd><p>If FALSE, stage the native dataset (and requested export) and return NULL.</p></dd>
 
 
 <dt id="arg-cmd">cmd<a class="anchor" aria-label="anchor" href="#arg-cmd"></a></dt>
@@ -187,8 +179,8 @@ Can be set also with options(ilostat_quiet = TRUE),</p></dd>
 <p>The bulk download facility is the fastest method to download whole datasets.</p>
 <p>By default datasets from the bulk download facility are cached as they are
   often rather large.</p>
-<p>Cache files are stored in a temporary directory by default or in
-  a named directory if cache_dir or option ilostat_cache_dir is defined.
+<p>Native RDS files are stored in a persistent user cache by default,
+  under native-v1, or under the configured cache root.
   The cache can be emptied with <code><a href="clean_ilostat_cache.html">clean_ilostat_cache</a></code>.</p>
 <p>The <code>id</code>, a code, for the dataset can be searched with
   the <code><a href="get_ilostat_toc.html">get_ilostat_toc</a></code> or from the [bulk download facility](https://ilostat.ilo.org/data/bulk/).</p>

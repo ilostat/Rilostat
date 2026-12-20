@@ -29,10 +29,7 @@ get_ilostat_dic(
 
 - cache_dir:
 
-  a path to a cache directory. The directory has to exist. The `NULL`
-  (default) uses and creates 'ilostat' directory in the temporary
-  directory from [`tempdir`](https://rdrr.io/r/base/tempfile.html). The
-  directory can also be set with `option` ilostat_cache_dir,
+  Cache root; NULL uses the persistent user cache directory.
 
 - quiet:
 

@@ -53,17 +53,11 @@ get_ilostat_toc(
 
 - cache_dir:
 
-  a path to a cache directory. The directory has to exist. The `NULL`
-  (default) uses and creates 'ilostat' directory in the temporary
-  directory from [`tempdir`](https://rdrr.io/r/base/tempfile.html). The
-  directory can also be set with `option` ilostat_cache_dir,
+  Cache root; NULL uses the persistent user cache directory.
 
 - cache_update:
 
-  a logical whether to update cache. Check cache update with last.update
-  attribute store on the cache file name and the one from the table of
-  contents. Can be set also with options(ilostat_cache_update = FALSE).
-  Default is `TRUE`,
+  Validate once per publication cycle if TRUE.
 
 - quiet:
 

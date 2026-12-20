@@ -102,29 +102,22 @@ get_ilostat(
 
 - cache_update:
 
-  a logical whether to update cache. Check cache update with last.update
-  attribute store on the cache file name and the one from the table of
-  contents. Can be set also with options(ilostat_cache_update = FALSE).
-  Default is `TRUE`,
+  Validate metadata daily and compare the native dataset publication
+  version when TRUE.
 
 - cache_dir:
 
-  a path to a cache directory. The directory has to exist. The `NULL`
-  (default) uses and creates 'ilostat' directory in the temporary
-  directory from [`tempdir`](https://rdrr.io/r/base/tempfile.html). The
-  directory can also be set with `option` ilostat_cache_dir,
+  Cache root; NULL uses the persistent user cache directory.
 
 - cache_format:
 
-  a character, format to store on the cache `"rds"` (default), but also
-  `"csv"`, `"dta"`, `"sav"`, `"sas7bdat"`. useful for getting ilostat
-  dataset directly on the `cache_dir` without R. Can be set also with
-  options(ilostat_cache_format = "dta"),
+  Native cache always uses RDS. Other supported formats (csv, dta, sav,
+  sas7bdat) are separate exports when cache is TRUE.
 
 - back:
 
-  a logical; if TRUE (default) return a data frame, otherwise only write
-  to cache,
+  If FALSE, stage the native dataset (and requested export) and return
+  NULL.
 
 - cmd:
 
@@ -154,9 +147,9 @@ datasets.
 By default datasets from the bulk download facility are cached as they
 are often rather large.
 
-Cache files are stored in a temporary directory by default or in a named
-directory if cache_dir or option ilostat_cache_dir is defined. The cache
-can be emptied with
+Native RDS files are stored in a persistent user cache by default, under
+native-v1, or under the configured cache root. The cache can be emptied
+with
 [`clean_ilostat_cache`](https://ilostat.github.io/Rilostat/reference/clean_ilostat_cache.md).
 
 The `id`, a code, for the dataset can be searched with the

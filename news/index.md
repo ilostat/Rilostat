@@ -1,5 +1,16 @@
 # Changelog
 
+## Rilostat 2.6.0
+
+- Persistent native RDS repository under `native-v1`, with one dataset
+  per segment and ID.
+- Dataset publication versions stored in locked segment manifests; daily
+  conditional TOC and dictionary validation.
+- Query transformations applied on demand; non-RDS formats are separate
+  exports.
+- Legacy caches are not migrated or deleted automatically.
+- Local backend and security checks retained.
+
 ## Rilostat 2.5.2
 
 #### Improvements

@@ -381,3 +381,14 @@ The licensing of ILOSTAT data and metadata is separate from the BSD
 For full information on ILO copyright, data licensing, third-party
 material and other rights and permissions, see the [ILO Rights and
 permissions](https://www.ilo.org/rights-and-permissions) page.
+
+## Native cache (2.6.0)
+
+The persistent cache root defaults to
+`tools::R_user_dir("Rilostat", "cache")`. Native files are stored under
+`native-v1/indicator`, `native-v1/ref_area` and `native-v1/dic`. TOC and
+dictionary validation occurs on the first request after midnight
+Europe/Zurich. Dataset versions are tracked in segment manifests. Set
+`ilostat_cache_update = TRUE` for automatic freshness. Non-RDS exports
+are stored separately under `native-v1/exports`. Legacy files are
+preserved. Local backend reads authoritative RDS directly.

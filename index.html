@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="index.html">Rilostat</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.5.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -344,6 +344,11 @@
 <p>Users may reuse, share and adapt this material in accordance with the terms of the licence and must give appropriate credit to the International Labour Organization (ILO) as the source.</p>
 <p>The licensing of ILOSTAT data and metadata is separate from the BSD 2-Clause License applying to the <code>Rilostat</code> R package.</p>
 <p>For full information on ILO copyright, data licensing, third-party material and other rights and permissions, see the <a href="https://www.ilo.org/rights-and-permissions" class="external-link">ILO Rights and permissions</a> page.</p>
+</div>
+<div class="section level2">
+<h2 id="native-cache-260">Native cache (2.6.0)<a class="anchor" aria-label="anchor" href="#native-cache-260"></a>
+</h2>
+<p>The persistent cache root defaults to <code>tools::R_user_dir("Rilostat", "cache")</code>. Native files are stored under <code>native-v1/indicator</code>, <code>native-v1/ref_area</code> and <code>native-v1/dic</code>. TOC and dictionary validation occurs on the first request after midnight Europe/Zurich. Dataset versions are tracked in segment manifests. Set <code>ilostat_cache_update = TRUE</code> for automatic freshness. Non-RDS exports are stored separately under <code>native-v1/exports</code>. Legacy files are preserved. Local backend reads authoritative RDS directly.</p>
 </div>
 </div>
 
