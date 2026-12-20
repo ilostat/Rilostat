@@ -12,7 +12,8 @@ get_ilostat_toc(
   fixed = getOption("ilostat_fixed", TRUE),
   cache_dir = getOption("ilostat_cache_dir", NULL),
   cache_update = getOption("ilostat_cache_update", TRUE),
-  quiet = getOption("ilostat_quiet", TRUE)
+  quiet = getOption("ilostat_quiet", TRUE),
+  force_refresh = FALSE
 )
 }
 \arguments{
@@ -47,6 +48,10 @@ options(ilostat_cache_update = FALSE). Default is \code{TRUE},}
 
 \item{quiet}{a logical, if \code{FALSE} , return message from processing, \code{TRUE} (default).
 Can be set also with options(ilostat_quiet = TRUE),}
+
+\item{force_refresh}{Logical. If TRUE, immediately validates
+the remote table of contents, regardless of the current
+publication cycle. Defaults to FALSE.}
 }
 \value{
 A tibble with ten columns depending of the segment: indicator or ref_area

@@ -13,6 +13,13 @@
 #'        	\code{\link{tempdir}}. The directory can also be set with
 #'        	\code{option} ilostat_cache_dir,
 #' @param quiet a logical, if \code{FALSE} , return message from processing, \code{TRUE} (default).
+#' @param cache_update Logical. Automatically validate cached
+#'   dictionaries once per publication cycle. Defaults to TRUE.
+#'   If FALSE, an existing valid cache is reused without
+#'   remote validation.
+#' @param force_refresh Logical. If TRUE, immediately validates
+#'   the remote dictionary regardless of the publication cycle.
+#'   Defaults to FALSE.
 #' 			Can be set also with options(ilostat_quiet = TRUE), 
 #' @return tibble with two columns: code names and full names.
 #' @seealso \code{\link{label_ilostat}}, \code{\link{get_ilostat}}.
@@ -35,7 +42,9 @@ get_ilostat_dic <- function(
     dic,
     lang = getOption("ilostat_lang", "en"),
     cache_dir = getOption("ilostat_cache_dir", NULL),
-    quiet = getOption("ilostat_quiet", TRUE)) {
+    quiet = getOption("ilostat_quiet", TRUE),
+    cache_update = getOption("ilostat_cache_update", TRUE),
+    force_refresh = FALSE) {
 
   backend <- tolower(
     Sys.getenv("ILOSTAT_BACKEND", unset = "remote")
@@ -88,85 +97,39 @@ get_ilostat_dic <- function(
     return(get_dic)
   }
 
-  # ------------------------------------------------------------
-  # REMOTE BACKEND
-  # Preserve existing disk caching behavior.
-  # ------------------------------------------------------------
+   # ----------------------------------------------------------
+  # Remote backend - publication-aware dictionary cache
+  # ----------------------------------------------------------
 
-  if (is.null(cache_dir)) {
-    cache_dir <- file.path(tempdir(), "ilostat")
-  }
-
-  dir.create(
-    cache_dir,
-    recursive = TRUE,
-    showWarnings = FALSE
-  )
+  cache_dir <- ilostat_cache_dir(cache_dir)
 
   cache_file <- file.path(
     cache_dir,
     paste0(dictlang, ".rds")
   )
 
-  if (file.exists(cache_file)) {
+  url <- paste0(
+    ilostat_url(),
+    "dic/",
+    dictlang,
+    ".rds"
+  )
 
-    if (!quiet) {
-      message("Reading dictionary from cache: ", cache_file)
-    }
-
-    get_dic <- readr::read_rds(cache_file)
-
-  } else {
-
-    url <- paste0(
-      ilostat_url(),
-      "dic/",
-      dictlang,
-      ".rds"
-    )
-
-    if (!quiet) {
-      message("Trying dictionary URL '", url, "'")
-    }
-
-    ua <- build_user_agent()
-
-    resp <- httr2::request(url) |>
-      httr2::req_headers(`User-Agent` = ua) |>
-      httr2::req_timeout(30) |>
-      httr2::req_perform()
-
-    if (httr2::resp_status(resp) != 200) {
-      stop("DIC not available '", dictlang, "'")
-    }
-
-    tmpfile <- tempfile(fileext = ".rds")
-    on.exit(unlink(tmpfile), add = TRUE)
-
-    writeBin(
-      httr2::resp_body_raw(resp),
-      tmpfile
-    )
-
-    get_dic <- readr::read_rds(tmpfile) %>%
+  get_dic <- ilostat_metadata_cache(
+    url = url,
+    cache_file = cache_file,
+    cache_update = cache_update,
+    force = force_refresh,
+    quiet = quiet,
+    validate = tibble::is_tibble,
+    transform = function(x) {
       dplyr::select(
+        x,
         -tidyselect::contains("description")
       )
-
-    if (!tibble::is_tibble(get_dic)) {
-      stop(
-        "The dictionary '",
-        dictlang,
-        ".rds' is not a valid tibble"
-      )
     }
-
-    readr::write_rds(get_dic, cache_file)
-
-    if (!quiet) {
-      message("Dictionary cached at: ", cache_file)
-    }
-  }
+  )
 
   get_dic
 }
+ 

@@ -25,6 +25,9 @@
 #'        	\code{option} ilostat_cache_dir,
 #' @param quiet a logical, if \code{FALSE} , return message from processing, \code{TRUE} (default).
 #' 			Can be set also with options(ilostat_quiet = TRUE), 
+#' @param force_refresh Logical. If TRUE, immediately validates
+#'   the remote table of contents, regardless of the current
+#'   publication cycle. Defaults to FALSE.
 #' @return A tibble with ten columns depending of the segment: indicator or ref_area
 #' 		\itemize{
 #'      \item{\code{id}} : The codename of dataset of theme, will be used by the get_ilostat and get_ilostat_raw functions,
@@ -85,7 +88,8 @@ get_ilostat_toc <- function(
     fixed = getOption("ilostat_fixed", TRUE),
     cache_dir = getOption("ilostat_cache_dir", NULL),
     cache_update = getOption("ilostat_cache_update", TRUE),
-    quiet = getOption("ilostat_quiet", TRUE)) {
+    quiet = getOption("ilostat_quiet", TRUE), 
+	force_refresh = FALSE) {
 
   segment <- match.arg(segment, c("indicator", "ref_area"))
   lang <- match.arg(lang, c("en", "fr", "es"))
@@ -126,78 +130,30 @@ get_ilostat_toc <- function(
 
   } else {
 
-    # ----------------------------------------------------------
-    # REMOTE BACKEND
-    # Existing HTTP and disk-cache behavior.
-    # ----------------------------------------------------------
+  cache_dir <- ilostat_cache_dir(cache_dir)
 
-    if (is.null(cache_dir)) {
-      cache_dir <- file.path(tempdir(), "ilostat")
-    }
+  cache_file <- file.path(
+    cache_dir,
+    paste0("toc_", segment, "_", lang, ".rds")
+  )
 
-    dir.create(
-      cache_dir,
-      recursive = TRUE,
-      showWarnings = FALSE
-    )
+  url <- paste0(
+    ilostat_url(),
+    segment,
+    "/table_of_contents_",
+    lang,
+    ".rds"
+  )
 
-    cache_file <- file.path(
-      cache_dir,
-      paste0("toc_", segment, "_", lang, ".rds")
-    )
-
-    if (!file.exists(cache_file) || isTRUE(cache_update)) {
-
-      url <- paste0(
-        ilostat_url(),
-        segment,
-        "/table_of_contents_",
-        lang,
-        ".rds"
-      )
-
-      if (!quiet) {
-        message("Downloading toc from '", url, "'")
-      }
-
-      ua <- build_user_agent()
-
-      resp <- httr2::request(url) |>
-        httr2::req_headers(`User-Agent` = ua) |>
-        httr2::req_timeout(30) |>
-        httr2::req_perform()
-
-      if (httr2::resp_status(resp) != 200) {
-        stop(
-          "TOC not available for segment '",
-          segment,
-          "' and lang '",
-          lang,
-          "'"
-        )
-      }
-
-      tmpfile <- tempfile(fileext = ".rds")
-      on.exit(unlink(tmpfile), add = TRUE)
-
-      writeBin(
-        httr2::resp_body_raw(resp),
-        tmpfile
-      )
-
-      y <- readr::read_rds(tmpfile)
-
-      saveRDS(y, cache_file)
-
-    } else {
-
-      if (!quiet) {
-        message("Using cached toc: ", cache_file)
-      }
-
-      y <- readr::read_rds(cache_file)
-    }
-  }
+  y <- ilostat_metadata_cache(
+    url = url,
+    cache_file = cache_file,
+    cache_update = cache_update,
+    force = force_refresh,
+    quiet = quiet,
+    validate = tibble::is_tibble
+  )
+}
 
   # ------------------------------------------------------------
   # COMMON VALIDATION

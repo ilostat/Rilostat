@@ -8,7 +8,9 @@ get_ilostat_dic(
   dic,
   lang = getOption("ilostat_lang", "en"),
   cache_dir = getOption("ilostat_cache_dir", NULL),
-  quiet = getOption("ilostat_quiet", TRUE)
+  quiet = getOption("ilostat_quiet", TRUE),
+  cache_update = getOption("ilostat_cache_update", TRUE),
+  force_refresh = FALSE
 )
 }
 \arguments{
@@ -23,8 +25,17 @@ The \code{NULL} (default) uses and creates
 \code{\link{tempdir}}. The directory can also be set with
 \code{option} ilostat_cache_dir,}
 
-\item{quiet}{a logical, if \code{FALSE} , return message from processing, \code{TRUE} (default).
-Can be set also with options(ilostat_quiet = TRUE),}
+\item{quiet}{a logical, if \code{FALSE} , return message from processing, \code{TRUE} (default).}
+
+\item{cache_update}{Logical. Automatically validate cached
+dictionaries once per publication cycle. Defaults to TRUE.
+If FALSE, an existing valid cache is reused without
+remote validation.}
+
+\item{force_refresh}{Logical. If TRUE, immediately validates
+the remote dictionary regardless of the publication cycle.
+Defaults to FALSE.
+          Can be set also with options(ilostat_quiet = TRUE),}
 }
 \value{
 tibble with two columns: code names and full names.
