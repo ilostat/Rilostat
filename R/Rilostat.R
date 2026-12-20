@@ -65,7 +65,7 @@ ilostat_url <- function() {
   }
 
   if (backend == "remote") {
-    return("https://rplumber.ilo.org/files/")
+    return("https://rplumber.ilo.org/native/v1/")
   }
 
   root <- Sys.getenv("ILOSTAT_DATA_ROOT", unset = "")

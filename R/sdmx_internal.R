@@ -33,26 +33,6 @@
 )
 
 
-# Canonical ILOSTAT codelists used by SDMX components.
-#
-# Classification dimensions are handled dynamically from dataset metadata.
-.ilostat_sdmx_codelists <- c(
-  REF_AREA       = "cl_ref_area",
-  SOURCE         = "cl_source",
-  FREQ           = "cl_freq",
-  MEASURE        = "cl_measure",
-  SEX            = "cl_sex",
-  AGE            = "cl_age",
-  OBS_STATUS     = "cl_obs_status",
-  UNIT_MEASURE   = "cl_unit_measure",
-  UNIT_MULT      = "cl_unit_mult",
-  NOTE_SOURCE    = "cl_note_source",
-  NOTE_INDICATOR = "cl_note_indicator",
-  NOTE_CLASSIF   = "cl_note_classif",
-  BEST_SOURCE    = "cl_best_source"
-)
-
-
 # -------------------------------------------------------------------------
 # Validation
 # -------------------------------------------------------------------------
@@ -124,13 +104,11 @@
 .ilostat_sdmx_meta_url <- function(id) {
 
   paste0(
-    "https://rplumber.ilo.org/files/indicator/",
+    "https://rplumber.ilo.org/native/v1/indicator/",
     id,
     "_meta.json"
   )
 }
-
-
 .ilostat_sdmx_get_meta <- function(
   id,
   cache_dir = NULL,
@@ -448,43 +426,44 @@
     stringsAsFactors = FALSE
   )
 
-  # -----------------------------------------------------------------------
-  # Dynamic semantic dimensions
-  #
-  # SEX, AGE, ECO, EDU, OCU, etc.
-  # -----------------------------------------------------------------------
+	# -----------------------------------------------------------------------
+	# Dynamic semantic dimensions
+	#
+	# Resolve semantic dimensions from dataset metadata.
+	# Supports SEX, AGE, EDU, ECO, STE, OCU and future classifications
+	# without maintaining a static classification inventory.
+	# -----------------------------------------------------------------------
 
-  reserved <- c(
-    "REF_AREA",
-    "SOURCE"
-  )
+	reserved <- c(
+	  "REF_AREA",
+	  "SOURCE"
+	)
 
-  dynamic <- dimensions[
-    !dimensions$component_id %in% reserved,
-    ,
-    drop = FALSE
-  ]
+	dynamic <- dimensions[
+	  !dimensions$component_id %in% reserved,
+	  ,
+	  drop = FALSE
+	]
 
-  if (nrow(dynamic)) {
+	if (nrow(dynamic)) {
 
-    dynamic <- data.frame(
-      component_id = dynamic$component_id,
-      role = "dimension",
-      native_name = dynamic$native_name,
-      component_name = dynamic$component_name,
-      codelist = unname(
-        .ilostat_sdmx_codelists[
-          dynamic$component_id
-        ]
-      ),
-      stringsAsFactors = FALSE
-    )
+	  dynamic <- data.frame(
+		component_id = dynamic$component_id,
+		role = "dimension",
+		native_name = dynamic$native_name,
+		component_name = dynamic$component_name,
+		codelist = paste0(
+		  "cl_",
+		  tolower(dynamic$component_id)
+		),
+		stringsAsFactors = FALSE
+	  )
 
-  } else {
+	} else {
 
-    dynamic <- base[FALSE, , drop = FALSE]
-  }
+	  dynamic <- base[FALSE, , drop = FALSE]
 
+	}
   # -----------------------------------------------------------------------
   # Time dimension, measure and attributes
   # -----------------------------------------------------------------------
@@ -1043,36 +1022,7 @@ dimension_rows <- out$role == "dimension"
   out
 }
 
-.ilostat_sdmx_values_to_df <- function(values, lang = "en") {
 
-  if (is.null(values) || !length(values)) {
-    return(NULL)
-  }
-
-  out <- lapply(values, function(value) {
-
-    label <- .ilostat_sdmx_lang_value(
-      value$label,
-      lang,
-      default = value$code
-    )
-
-    display <- .ilostat_sdmx_lang_value(
-      value$display,
-      lang,
-      default = label
-    )
-
-    data.frame(
-      code = as.character(value$code),
-      label = label,
-      label_short = display,
-      stringsAsFactors = FALSE
-    )
-  })
-
-  do.call(rbind, out)
-}
 
 # -------------------------------------------------------------------------
 # Dataflow dataframe
