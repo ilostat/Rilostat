@@ -10,7 +10,9 @@ get_ilostat_dic(
   dic,
   lang = getOption("ilostat_lang", "en"),
   cache_dir = getOption("ilostat_cache_dir", NULL),
-  quiet = getOption("ilostat_quiet", TRUE)
+  quiet = getOption("ilostat_quiet", TRUE),
+  cache_update = getOption("ilostat_cache_update", TRUE),
+  force_refresh = FALSE
 )
 ```
 
@@ -35,7 +37,19 @@ get_ilostat_dic(
 - quiet:
 
   a logical, if `FALSE` , return message from processing, `TRUE`
-  (default). Can be set also with options(ilostat_quiet = TRUE),
+  (default).
+
+- cache_update:
+
+  Logical. Automatically validate cached dictionaries once per
+  publication cycle. Defaults to TRUE. If FALSE, an existing valid cache
+  is reused without remote validation.
+
+- force_refresh:
+
+  Logical. If TRUE, immediately validates the remote dictionary
+  regardless of the publication cycle. Defaults to FALSE. Can be set
+  also with options(ilostat_quiet = TRUE),
 
 ## Value
 

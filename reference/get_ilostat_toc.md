@@ -14,7 +14,8 @@ get_ilostat_toc(
   fixed = getOption("ilostat_fixed", TRUE),
   cache_dir = getOption("ilostat_cache_dir", NULL),
   cache_update = getOption("ilostat_cache_update", TRUE),
-  quiet = getOption("ilostat_quiet", TRUE)
+  quiet = getOption("ilostat_quiet", TRUE),
+  force_refresh = FALSE
 )
 ```
 
@@ -68,6 +69,11 @@ get_ilostat_toc(
 
   a logical, if `FALSE` , return message from processing, `TRUE`
   (default). Can be set also with options(ilostat_quiet = TRUE),
+
+- force_refresh:
+
+  Logical. If TRUE, immediately validates the remote table of contents,
+  regardless of the current publication cycle. Defaults to FALSE.
 
 ## Value
 

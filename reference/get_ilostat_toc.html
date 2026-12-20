@@ -56,7 +56,8 @@ https://ilostat.ilo.org/data/bulk/."><!-- Global site tag (gtag.js) - Google Ana
 <span>  fixed <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"ilostat_fixed"</span>, <span class="cn">TRUE</span><span class="op">)</span>,</span>
 <span>  cache_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"ilostat_cache_dir"</span>, <span class="cn">NULL</span><span class="op">)</span>,</span>
 <span>  cache_update <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"ilostat_cache_update"</span>, <span class="cn">TRUE</span><span class="op">)</span>,</span>
-<span>  quiet <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"ilostat_quiet"</span>, <span class="cn">TRUE</span><span class="op">)</span></span>
+<span>  quiet <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"ilostat_quiet"</span>, <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>  force_refresh <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -110,6 +111,12 @@ options(ilostat_cache_update = FALSE). Default is <code>TRUE</code>,</p></dd>
 <dt id="arg-quiet">quiet<a class="anchor" aria-label="anchor" href="#arg-quiet"></a></dt>
 <dd><p>a logical, if <code>FALSE</code> , return message from processing, <code>TRUE</code> (default).
 Can be set also with options(ilostat_quiet = TRUE),</p></dd>
+
+
+<dt id="arg-force-refresh">force_refresh<a class="anchor" aria-label="anchor" href="#arg-force-refresh"></a></dt>
+<dd><p>Logical. If TRUE, immediately validates
+the remote table of contents, regardless of the current
+publication cycle. Defaults to FALSE.</p></dd>
 
 </dl></div>
     <div class="section level2">
