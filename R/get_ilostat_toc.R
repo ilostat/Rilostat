@@ -15,14 +15,8 @@
 #'			filters detect on variables.
 #' @param fixed a logical, if \code{TRUE} (default), pattern is a string to be matched as is,
 #'        Change to \code{FALSE} if more complex regex matching is needed.
-#' @param cache_update a logical whether to update cache. Check cache update with last.update attribute store on the cache file name 
-#' 			and the one from the table of contents. Can be set also with
-#'        	options(ilostat_cache_update = FALSE). Default is \code{TRUE},  
-#' @param cache_dir a path to a cache directory. The directory has to exist.
-#'        	The \code{NULL} (default) uses and creates
-#'        	'ilostat' directory in the temporary directory from
-#'        	\code{\link{tempdir}}. The directory can also be set with
-#'        	\code{option} ilostat_cache_dir,
+#' @param cache_update Validate once per publication cycle if TRUE.
+#' @param cache_dir Cache root; NULL uses the persistent user cache directory.
 #' @param quiet a logical, if \code{FALSE} , return message from processing, \code{TRUE} (default).
 #' 			Can be set also with options(ilostat_quiet = TRUE), 
 #' @param force_refresh Logical. If TRUE, immediately validates
@@ -130,11 +124,11 @@ get_ilostat_toc <- function(
 
   } else {
 
-  cache_dir <- ilostat_cache_dir(cache_dir)
+  cache_dir <- ilostat_native_root(cache_dir)
 
   cache_file <- file.path(
     cache_dir,
-    paste0("toc_", segment, "_", lang, ".rds")
+    segment, paste0("table_of_contents_", lang, ".rds")
   )
 
   url <- paste0(

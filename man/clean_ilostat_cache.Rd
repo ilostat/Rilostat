@@ -5,27 +5,21 @@
 \title{Clean ilostat Cache}
 \usage{
 clean_ilostat_cache(
-  cache_dir = getOption("ilostat_cache_dir", file.path(tempdir(), "ilostat")),
-  cache_update = getOption("ilostat_cache_update", FALSE),
+  cache_dir = getOption("ilostat_cache_dir", NULL),
+  cache_update = FALSE,
   quiet = getOption("ilostat_quiet", TRUE)
 )
 }
 \arguments{
-\item{cache_dir}{A character, path to a cache directory. The directory has to exist.
-The \code{NULL} (default) uses and creates
-'ilostat' directory in the temporary directory from
-\code{\link{tempdir}}. The directory can also be set with
-\code{option} ilostat_cache_dir,}
+\item{cache_dir}{Cache root; NULL uses the persistent user cache directory.}
 
-\item{cache_update}{a logical whether to delete only out of date cache files. Useful when \code{cache_dir} 
-is set as keep only update datasets. Can be set also with
-  options(ilostat_update = TRUE). Default is \code{FALSE}.}
+\item{cache_update}{If TRUE remove outdated datasets only; otherwise remove managed native datasets and metadata. Exports and legacy files are preserved.}
 
 \item{quiet}{a logical, if \code{TRUE} , don't return message from processing, \code{FALSE} (default).
 Can be set also with options(ilostat_quiet = TRUE),}
 }
 \description{
-Deletes all cache files from the your ilostat cache directory.
+Removes managed native cache resources, preserving exports and legacy files.
              See \code{\link{get_ilostat}} for more on cache.
 }
 \examples{

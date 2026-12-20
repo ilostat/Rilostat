@@ -845,9 +845,13 @@ get_ilostat_sdmx <- function(
     args$cache_dir <- cache_dir
   }
 
-  # Existing get_ilostat() uses cache_update for forced refresh.
+  # Refresh the TOC immediately; dataset versions still control downloads.
   if (refresh) {
     args$cache_update <- TRUE
+    if (tolower(Sys.getenv("ILOSTAT_BACKEND", "remote")) == "remote") {
+      get_ilostat_toc(segment = segment, lang = lang, cache_dir = cache_dir,
+                      force_refresh = TRUE, cache_update = TRUE)
+    }
   }
 
   x <- do.call(

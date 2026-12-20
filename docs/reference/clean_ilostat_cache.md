@@ -1,6 +1,7 @@
 # Clean ilostat Cache
 
-Deletes all cache files from the your ilostat cache directory. See
+Removes managed native cache resources, preserving exports and legacy
+files. See
 [`get_ilostat`](https://ilostat.github.io/Rilostat/reference/get_ilostat.md)
 for more on cache.
 
@@ -8,8 +9,8 @@ for more on cache.
 
 ``` r
 clean_ilostat_cache(
-  cache_dir = getOption("ilostat_cache_dir", file.path(tempdir(), "ilostat")),
-  cache_update = getOption("ilostat_cache_update", FALSE),
+  cache_dir = getOption("ilostat_cache_dir", NULL),
+  cache_update = FALSE,
   quiet = getOption("ilostat_quiet", TRUE)
 )
 ```
@@ -18,17 +19,12 @@ clean_ilostat_cache(
 
 - cache_dir:
 
-  A character, path to a cache directory. The directory has to exist.
-  The `NULL` (default) uses and creates 'ilostat' directory in the
-  temporary directory from
-  [`tempdir`](https://rdrr.io/r/base/tempfile.html). The directory can
-  also be set with `option` ilostat_cache_dir,
+  Cache root; NULL uses the persistent user cache directory.
 
 - cache_update:
 
-  a logical whether to delete only out of date cache files. Useful when
-  `cache_dir` is set as keep only update datasets. Can be set also with
-  options(ilostat_update = TRUE). Default is `FALSE`.
+  If TRUE remove outdated datasets only; otherwise remove managed native
+  datasets and metadata. Exports and legacy files are preserved.
 
 - quiet:
 

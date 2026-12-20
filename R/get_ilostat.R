@@ -36,18 +36,10 @@
 #' @param cache a logical whether to do caching. Default is \code{TRUE}. Affects
 #' 			only queries from the ilostat bulk download facility. 
 #'			Can be set also with options(ilostat_cache = FALSE),
-#' @param cache_update a logical whether to update cache. Check cache update with last.update attribute store on the cache file name 
-#' 			and the one from the table of contents. Can be set also with
-#'        	options(ilostat_cache_update = FALSE). Default is \code{TRUE},  
-#' @param cache_dir a path to a cache directory. The directory has to exist.
-#'        	The \code{NULL} (default) uses and creates
-#'        	'ilostat' directory in the temporary directory from
-#'        	\code{\link{tempdir}}. The directory can also be set with
-#'        	\code{option} ilostat_cache_dir,
-#' @param cache_format a character, format to store on the cache \code{"rds"} (default), but also \code{"csv"}, \code{"dta"}, 
-#'        \code{"sav"}, \code{"sas7bdat"}. useful for getting ilostat dataset directly on the \code{cache_dir} without R.  
-#' 			Can be set also with options(ilostat_cache_format = "dta"),  
-#' @param back a logical; if TRUE (default) return a data frame, otherwise only write to cache,
+#' @param cache_update Validate metadata daily and compare the native dataset publication version when TRUE.
+#' @param cache_dir Cache root; NULL uses the persistent user cache directory.
+#' @param cache_format Native cache always uses RDS. Other supported formats (csv, dta, sav, sas7bdat) are separate exports when cache is TRUE.
+#' @param back If FALSE, stage the native dataset (and requested export) and return NULL.
 #' @param cmd Deprecated and disabled for security. Only \code{"none"} is accepted.
 #'        Apply custom transformations to the returned data frame in R instead.
 #' @param quiet a logical, if \code{TRUE} , don't return message from processing, \code{FALSE} (default).
@@ -66,8 +58,8 @@
 #'   By default datasets from the bulk download facility are cached as they are
 #'   often rather large. 
 #'
-#'   Cache files are stored in a temporary directory by default or in
-#'   a named directory if cache_dir or option ilostat_cache_dir is defined.
+#'   Native RDS files are stored in a persistent user cache by default,
+#'   under native-v1, or under the configured cache root.
 #'   The cache can be emptied with \code{\link{clean_ilostat_cache}}.
 #' 
 #'   The \code{id}, a code, for the dataset can be searched with
@@ -226,6 +218,7 @@ best_source_vec <- switch(
 			)
   }
 
+  if (!back || is.null(dat)) return(NULL)
   ref_cols <- ilostat_cols_ref[ilostat_cols_ref %in% colnames(dat)]
 	
   order_cols <- c(ref_cols, colnames(dat)[!colnames(dat) %in% ref_cols])
@@ -253,235 +246,37 @@ get_ilostat_dat <- function(id,
                             cmd,
                             quiet) {
 
-  # Label-only requests use the existing "both" representation internally.
-  # This retains code columns for filtering and latestyear selection,
-  # while allowing remote requests to reuse the same processed disk cache.
-  if (!type %in% c("code", "both", "label")) {
-    stop("Invalid type.", call. = FALSE)
-  }
-  cache_type <- if (type == "label") "both" else type
-
-  backend <- tolower(
-    Sys.getenv("ILOSTAT_BACKEND", unset = "remote")
-  )
-
-  if (!backend %in% c("remote", "local")) {
-    stop("Invalid ILOSTAT_BACKEND.", call. = FALSE)
-  }
-
-
-# TRUE when observations are loaded from an existing
-# processed remote cache.
-from_processed_cache <- FALSE
-
-  # ------------------------------------------------------------
-  # 1. LOCAL BACKEND
-  # No TOC, HTTP, cache creation or cache deletion.
-  # ------------------------------------------------------------
-
+  if (!type %in% c("code", "both", "label")) stop("Invalid type.")
+  if (!cache_format %in% c("rds", "csv", "dta", "sav", "sas7bdat")) stop("Unsupported cache format.")
+  backend <- tolower(Sys.getenv("ILOSTAT_BACKEND", unset = "remote"))
+  if (!backend %in% c("remote", "local")) stop("Invalid ILOSTAT_BACKEND.")
   if (backend == "local") {
-
-    dat <- get_ilostat_raw(
-      id = id,
-      segment = segment,
-      cache_file = NULL,
-      cache_dir = NULL,
-      cache_format = "rds",
-      quiet = quiet,
-      best_source_vec = best_source_vec
-    )
-
-    # Local data is already filtered by best_source.
-    # The raw reader also converts time to character.
-
-    if (cache_type == "both") {
-      dat <- label_ilostat(dat, code = "all", lang = lang)
-    }
-
+    dat <- get_ilostat_raw(id, segment, NULL, NULL, "rds", quiet, best_source_vec)
   } else {
-
-    # ----------------------------------------------------------
-    # 2. REMOTE BACKEND
-    # Preserve existing TOC and cache behavior.
-    # ----------------------------------------------------------
-
-    ref_id <- id
-
-    last_toc_update <- get_ilostat_toc(
-      segment,
-      lang
-    ) %>%
-      dplyr::filter(.data$id %in% ref_id)
-
-    last_toc_update <- unique(
-      last_toc_update$last.update
-    )
-
-    last_toc_update <- ifelse(
-      substr(last_toc_update, 6, 8) %in% "/20",
-      format(
-        strptime(
-          last_toc_update,
-          "%d/%m/%Y  %H:%M"
-        ),
-        "%Y%m%dT%H%M"
-      ),
-      last_toc_update
-    )
-
-    if (length(last_toc_update) == 0) {
-
-      if (!quiet) {
-        message(
-          "Dataset with id = '",
-          id,
-          "' does not exist or is not readable"
-        )
-      }
-
-      return(NULL)
-    }
-
-    if (is.null(cache_dir)) {
-      cache_dir <- file.path(tempdir(), "ilostat")
-    }
-
-    dir.create(
-      cache_dir,
-      recursive = TRUE,
-      showWarnings = FALSE
-    )
-
-    cache_file <- file.path(
-      cache_dir,
-      paste0(
-        segment, "-",
-        id, "-",
-        cache_type, "-",
-        time_format, "-",
-        last_toc_update, "-",
-        paste0(best_source_vec, collapse = ""),
-        ".", cache_format
-      )
-    )
-
-    if (cache) {
-
-      if (cache_update && file.exists(cache_file)) {
-
-        cache_update <- FALSE
-
-        if (!quiet) {
-          message("Table ", id, " is up to date")
-        }
-      }
-    }
-
-    # ----------------------------------------------------------
-    # Remote cache miss or forced retrieval
-    # ----------------------------------------------------------
-
-    if (!cache || cache_update || !file.exists(cache_file)) {
-
-      dat <- get_ilostat_raw(
-        id = id,
-        segment = segment,
-        cache_file = cache_file,
-        cache_dir = cache_dir,
-        cache_format = cache_format,
-        quiet = quiet
-      ) %>%
-        dplyr::filter(
-          .data$best_source %in% best_source_vec
-        )
-
-      delete_old_cache(
-        cache_dir,
-        cache_file,
-        quiet
-      )
-
-      if (cache_type == "both") {
-        dat <- label_ilostat(dat, code = "all", lang = lang)
-      }
-
-    } else {
-
-      # --------------------------------------------------------
-      # Remote cache hit
-      # --------------------------------------------------------
-
-	from_processed_cache <- TRUE
-
-      cf <- path.expand(cache_file)
-
-      if (cache_format == "rds") {
-
-        dat <- readr::read_rds(cache_file) %>%
-          tibble::as_tibble() %>%
-          dplyr::mutate(
-            dplyr::across(
-              where(is.factor),
-              as.character
-            )
-          )
-
-      } else if (cache_format == "csv") {
-
-        dat <- readr::read_csv(
-          cache_file,
-          col_types = readr::cols(
-            .default = readr::col_character(),
-            obs_value = readr::col_double()
-          ),
-          progress = FALSE
-        )
-
-      } else if (cache_format == "dta") {
-
-        dat <- haven::read_dta(cache_file)
-
-        names(dat) <- stringr::str_replace(
-          names(dat),
-          stringr::fixed("label"),
-          stringr::fixed(".label")
-        )
-
-      } else if (cache_format == "sav") {
-
-        dat <- haven::read_sav(cache_file)
-
-      } else if (cache_format == "sas7bdat") {
-
-        dat <- haven::read_sas(cache_file)
-
-        names(dat) <- stringr::str_replace(
-          names(dat),
-          stringr::fixed("label"),
-          stringr::fixed(".label")
-        )
-
-      } else {
-
-        stop("Unsupported cache format: ", cache_format)
-      }
-
-      if (!quiet) {
-        message("Table ", id, " read from cache file: ", cf)
-      }
-    }
+    toc <- get_ilostat_toc(segment = segment, lang = lang, search = "none",
+      filters = "none", cache_dir = cache_dir, cache_update = cache_update, quiet = quiet)
+    version <- unique(as.character(toc$last.update[toc$id == id]))
+    if (!length(version)) return(NULL)
+    if (length(version) != 1L || is.na(version) || !nzchar(version)) stop("Invalid TOC publication version.")
+    root <- ilostat_native_root(cache_dir)
+    dat <- ilostat_native_dataset(root, segment, id, version, cache, cache_update, quiet)
+    dat <- tibble::as_tibble(dat)
+    dat <- dat[dat[["best_source"]] %in% best_source_vec, , drop = FALSE]
+    dat <- dplyr::mutate(dat, dplyr::across(where(is.factor), as.character))
+    dat$time <- as.character(dat$time)
+  }
+  if (type != "code") {
+    old <- options(ilostat_cache_dir = if (is.null(cache_dir)) getOption("ilostat_cache_dir") else cache_dir, ilostat_cache_update = cache_update,
+                   ilostat_quiet = quiet)
+    on.exit(options(old), add = TRUE)
+    dat <- label_ilostat(dat, code = "all", lang = lang)
   }
 
   # ------------------------------------------------------------
   # 3. COMMON TIME CONVERSION
   # ------------------------------------------------------------
 
-  # Remote cached data already contains the requested time format.
-  # Preserve the existing behavior of the remote pipeline.
-  #
-  # Cache hits skip conversion because the stored time is already formatted.
-
-if (!from_processed_cache) {
+  # Native data is converted on every request.
 
 
   if (tolower(time_format) %in% "num" &&
@@ -554,81 +349,12 @@ if (!from_processed_cache) {
     }
   }
 
-}
 
-  # ------------------------------------------------------------
-  # 4. REMOTE CACHE WRITING ONLY
-  # ------------------------------------------------------------
-
-  if (backend == "remote" &&
-      cache &&
-      (cache_update || !file.exists(cache_file))) {
-
-    ref_cols <- ilostat_cols_ref[
-      ilostat_cols_ref %in% names(dat)
-    ]
-
-    order_cols <- c(
-      ref_cols,
-      names(dat)[!names(dat) %in% ref_cols]
-    )
-
-    dat <- dat %>%
-      dplyr::select(dplyr::all_of(order_cols))
-
-    if (cache_format == "rds") {
-
-      saveRDS(dat, file = cache_file)
-
-    } else if (cache_format == "csv") {
-
-      data.table::fwrite(dat, file = cache_file)
-
-    } else if (cache_format == "dta") {
-
-      names(dat) <- stringr::str_replace(
-        names(dat),
-        stringr::fixed(".label"),
-        stringr::fixed("label")
-      )
-
-      haven::write_dta(dat, path = cache_file)
-
-      names(dat) <- stringr::str_replace(
-        names(dat),
-        stringr::fixed("label"),
-        stringr::fixed(".label")
-      )
-
-    } else if (cache_format == "sav") {
-
-      haven::write_sav(dat, path = cache_file)
-
-    } else if (cache_format == "sas7bdat") {
-
-      names(dat) <- stringr::str_replace(
-        names(dat),
-        stringr::fixed(".label"),
-        stringr::fixed("label")
-      )
-
-      haven::write_sas(dat, path = cache_file)
-
-      names(dat) <- stringr::str_replace(
-        names(dat),
-        stringr::fixed("label"),
-        stringr::fixed(".label")
-      )
-    }
-
-    if (!quiet) {
-      message(
-        "Table ",
-        id,
-        " cached at ",
-        path.expand(cache_file)
-      )
-    }
+  # Non-RDS exports retain the historical pre-filter representation.
+  if (backend == "remote" && cache && cache_format != "rds") {
+    ilostat_export_dataset(dat, root, segment, id, cache_format, lang,
+                           if (type == "label") "both" else type,
+                           time_format, best_source_vec)
   }
 
   # ------------------------------------------------------------
@@ -720,58 +446,6 @@ get_ilostat_raw <- function(id,
   )
 
   # ------------------------------------------------------------
-  # REMOTE BACKEND
-  # Preserve existing HTTP retrieval and caching behavior.
-  # ------------------------------------------------------------
-
-  if (backend == "remote") {
-
-    tfile <- cache_file %>%
-      stringr::str_replace(
-        paste0(stringr::fixed("."), cache_format),
-        ".rds"
-      )
-
-    url <- base
-
-    if (!quiet) {
-      message("Trying URL '", url, "'")
-    }
-
-    ua <- build_user_agent()
-
-    resp <- httr2::request(url) |>
-      httr2::req_headers(`User-Agent` = ua) |>
-      httr2::req_timeout(40) |>
-      httr2::req_perform()
-
-    dat <- NULL
-
-    if (httr2::resp_status(resp) == 200) {
-
-      writeBin(
-        httr2::resp_body_raw(resp),
-        tfile
-      )
-
-      dat <- readr::read_rds(tfile) %>%
-        tibble::as_tibble() %>%
-        dplyr::mutate(
-          dplyr::across(
-            where(is.factor),
-            as.character
-          )
-        )
-
-      if (!quiet) {
-        message("Cache saved at '", tfile, "'")
-      }
-    }
-
-    return(dat)
-  }
-
-  # ------------------------------------------------------------
   # LOCAL BACKEND
   # Direct RDS access with early best_source filtering.
   # ------------------------------------------------------------
@@ -835,31 +509,4 @@ get_ilostat_raw <- function(id,
     "Invalid ILOSTAT_BACKEND: ", backend,
     call. = FALSE
   )
-}
-
-delete_old_cache <- function(cache_dir, new_file_path, quiet) {
-  
-  # Step 1: Extract the segment-id from the new file's name.
-  filename <- basename(new_file_path)
-  segment_id_pattern <- sub("([[:alnum:]]+-[[:alnum:]]+)-.*", "\\1", filename)
-  
-  # Step 2: List all files in the cache directory that match the segment-id pattern.
-  matching_files <- list.files(
-    path = cache_dir,
-    pattern = paste0("^", segment_id_pattern, "-"),
-    full.names = TRUE
-  )
-  
-  # Step 3: Exclude the new file from the list of files to be deleted.
-  files_to_delete <- setdiff(matching_files, new_file_path)
-
-  # Step 4: Delete the matched files.
-  if (length(files_to_delete) > 0) {
-    if(! quiet) message("Deleting the following old cache files:\n", paste(files_to_delete, collapse = "\n"))
-    file.remove(files_to_delete)
-  } else {
-    if(! quiet) message("No old cache files found to delete for this segment-id.")
-  }
-
-  invisible(files_to_delete)
 }

@@ -59,7 +59,7 @@ test_that("remote backend creates and reuses disk cache", {
   expect_gt(nrow(x), 0)
 
   cache_files <- list.files(
-    t_dir,
+    file.path(t_dir, "native-v1", "indicator"),
     pattern = "\\.rds$",
     full.names = TRUE
   )

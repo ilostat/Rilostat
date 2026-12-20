@@ -2,8 +2,8 @@ Package: Rilostat
 Type: Package
 Language: en-GB
 Title: Access and Manipulation of ILOSTAT Labour Statistics
-Version: 2.5.3
-Date: 2026-12-19
+Version: 2.6.0
+Date: 2026-12-20
 Authors@R: c(
   person("David", "Bescond", role = c("aut", "cre"),
          email = "bescond@ilo.org",
@@ -21,6 +21,7 @@ License: BSD_2_clause + file LICENSE
 Depends:
     R (>= 4.2.0)
 Imports:
+    filelock (>= 1.0.2),
     data.table (>= 1.15.0),
     dplyr (>= 1.1.4),
     httr2 (>= 1.0.0),

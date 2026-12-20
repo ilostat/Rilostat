@@ -19,11 +19,7 @@ get_ilostat_dic(
 \item{lang}{a character, code for language. Available are \code{"en"} (default), 
 \code{"fr"} and \code{"es"}. Can be set also with options(ilostat_lang = 'fr'),}
 
-\item{cache_dir}{a path to a cache directory. The directory has to exist.
-The \code{NULL} (default) uses and creates
-'ilostat' directory in the temporary directory from
-\code{\link{tempdir}}. The directory can also be set with
-\code{option} ilostat_cache_dir,}
+\item{cache_dir}{Cache root; NULL uses the persistent user cache directory.}
 
 \item{quiet}{a logical, if \code{FALSE} , return message from processing, \code{TRUE} (default).}
 

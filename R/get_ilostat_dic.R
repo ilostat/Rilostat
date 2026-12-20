@@ -7,11 +7,7 @@
 #' @param dic A character, dictionary for the variable to be downloaded,
 #' @param lang a character, code for language. Available are \code{"en"} (default), 
 #'        \code{"fr"} and \code{"es"}. Can be set also with options(ilostat_lang = 'fr'),
-#' @param cache_dir a path to a cache directory. The directory has to exist.
-#'        	The \code{NULL} (default) uses and creates
-#'        	'ilostat' directory in the temporary directory from
-#'        	\code{\link{tempdir}}. The directory can also be set with
-#'        	\code{option} ilostat_cache_dir,
+#' @param cache_dir Cache root; NULL uses the persistent user cache directory.
 #' @param quiet a logical, if \code{FALSE} , return message from processing, \code{TRUE} (default).
 #' @param cache_update Logical. Automatically validate cached
 #'   dictionaries once per publication cycle. Defaults to TRUE.
@@ -57,6 +53,10 @@ get_ilostat_dic <- function(
   dic <- tolower(dic)
   lang <- tolower(lang)
 
+  if (length(dic) != 1L || is.na(dic) || !grepl("^[a-z0-9_]+$", dic) ||
+      length(lang) != 1L || is.na(lang) || !lang %in% c("en", "fr", "es"))
+    stop("Invalid dictionary or language.", call. = FALSE)
+
   dictlang <- paste0(dic, "_", lang)
 
   # ------------------------------------------------------------
@@ -101,10 +101,10 @@ get_ilostat_dic <- function(
   # Remote backend - publication-aware dictionary cache
   # ----------------------------------------------------------
 
-  cache_dir <- ilostat_cache_dir(cache_dir)
+  cache_dir <- ilostat_native_root(cache_dir)
 
   cache_file <- file.path(
-    cache_dir,
+    cache_dir, "dic",
     paste0(dictlang, ".rds")
   )
 
@@ -121,14 +121,9 @@ get_ilostat_dic <- function(
     cache_update = cache_update,
     force = force_refresh,
     quiet = quiet,
-    validate = tibble::is_tibble,
-    transform = function(x) {
-      dplyr::select(
-        x,
-        -tidyselect::contains("description")
-      )
-    }
+    validate = tibble::is_tibble
   )
+  get_dic <- dplyr::select(get_dic, -tidyselect::contains("description"))
 
   get_dic
 }

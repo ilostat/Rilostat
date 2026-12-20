@@ -69,21 +69,13 @@ Change to \code{FALSE} if more complex regex matching is needed.}
     only queries from the ilostat bulk download facility. 
 Can be set also with options(ilostat_cache = FALSE),}
 
-\item{cache_update}{a logical whether to update cache. Check cache update with last.update attribute store on the cache file name 
- and the one from the table of contents. Can be set also with
-options(ilostat_cache_update = FALSE). Default is \code{TRUE},}
+\item{cache_update}{Validate metadata daily and compare the native dataset publication version when TRUE.}
 
-\item{cache_dir}{a path to a cache directory. The directory has to exist.
-The \code{NULL} (default) uses and creates
-'ilostat' directory in the temporary directory from
-\code{\link{tempdir}}. The directory can also be set with
-\code{option} ilostat_cache_dir,}
+\item{cache_dir}{Cache root; NULL uses the persistent user cache directory.}
 
-\item{cache_format}{a character, format to store on the cache \code{"rds"} (default), but also \code{"csv"}, \code{"dta"}, 
-\code{"sav"}, \code{"sas7bdat"}. useful for getting ilostat dataset directly on the \code{cache_dir} without R.  
-     Can be set also with options(ilostat_cache_format = "dta"),}
+\item{cache_format}{Native cache always uses RDS. Other supported formats (csv, dta, sav, sas7bdat) are separate exports when cache is TRUE.}
 
-\item{back}{a logical; if TRUE (default) return a data frame, otherwise only write to cache,}
+\item{back}{If FALSE, stage the native dataset (and requested export) and return NULL.}
 
 \item{cmd}{Deprecated and disabled for security. Only \code{"none"} is accepted.
 Apply custom transformations to the returned data frame in R instead.}
@@ -113,8 +105,8 @@ Download datasets from ilostat \url{https://ilostat.ilo.org} via bulk download f
   By default datasets from the bulk download facility are cached as they are
   often rather large. 
 
-  Cache files are stored in a temporary directory by default or in
-  a named directory if cache_dir or option ilostat_cache_dir is defined.
+  Native RDS files are stored in a persistent user cache by default,
+  under native-v1, or under the configured cache root.
   The cache can be emptied with \code{\link{clean_ilostat_cache}}.
 
   The \code{id}, a code, for the dataset can be searched with

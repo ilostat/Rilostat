@@ -66,23 +66,9 @@
 
 .ilostat_sdmx_cache_dir <- function(cache_dir = NULL) {
 
-  if (is.null(cache_dir)) {
-    cache_dir <- file.path(tempdir(), "ilostat")
-  }
-
-  if (!dir.exists(cache_dir)) {
-    dir.create(
-      cache_dir,
-      recursive = TRUE,
-      showWarnings = FALSE
-    )
-  }
-
-  normalizePath(
-    cache_dir,
-    winslash = "/",
-    mustWork = TRUE
-  )
+  folder <- file.path(ilostat_native_root(cache_dir), "sdmx")
+  dir.create(folder, recursive = TRUE, showWarnings = FALSE)
+  folder
 }
 
 
@@ -135,6 +121,7 @@
   # Cache location
   # -----------------------------------------------------------------------
 
+  if (!grepl("^[A-Za-z0-9_]+$", id)) stop("Invalid dataset ID.")
   cache_file <- .ilostat_sdmx_meta_file(
     id = id,
     cache_dir = cache_dir
@@ -144,6 +131,8 @@
   # Download metadata when required
   # -----------------------------------------------------------------------
 
+  lock <- ilostat_lock(cache_file)
+  on.exit(filelock::unlock(lock), add = TRUE)
   if (
     refresh ||
     !file.exists(cache_file)
@@ -186,6 +175,7 @@
         id,
         "_meta_"
       ),
+      tmpdir = dirname(cache_file),
       fileext = ".json"
     )
 
@@ -233,11 +223,7 @@
     # ---------------------------------------------------------------------
 
     if (
-      !file.copy(
-        tmp,
-        cache_file,
-        overwrite = TRUE
-      )
+      !file.rename(tmp, cache_file)
     ) {
       stop(
         sprintf(
@@ -988,8 +974,7 @@ dimension_rows <- out$role == "dimension"
     args$cache_dir <- cache_dir
   }
 
-  # Add the appropriate existing refresh argument here only if
-  # get_ilostat_dic() exposes one in the current Rilostat API.
+  if (refresh) args$force_refresh <- TRUE
   out <- do.call(
     get_ilostat_dic,
     args
@@ -1047,9 +1032,9 @@ dimension_rows <- out$role == "dimension"
     args$cache_dir <- cache_dir
   }
 
-  # get_ilostat_toc() uses cache_update for forced refresh.
+  # Explicit refresh bypasses the publication cycle.
   if (refresh) {
-    args$cache_update <- TRUE
+    args$force_refresh <- TRUE
   }
 
   toc <- do.call(
