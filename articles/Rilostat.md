@@ -187,7 +187,7 @@ toc <- get_ilostat_toc(segment = 'ref_area', search = c('France|Albania', 'Annua
 
 | id | ref_area | ref_area.label | freq | freq.label | data.start | data.end | last.update | n.records |
 |:---|:---|:---|:---|:---|---:|---:|:---|---:|
-| ALB_A | ALB | Albania | A | Annual | 1960 | 2030 | 15/12/2026 07:07:04 | 1273533 |
+| ALB_A | ALB | Albania | A | Annual | 1960 | 2030 | 20/12/2026 07:04:07 | 1273533 |
 | FRA_A | FRA | France | A | Annual | 1955 | 2030 | 11/12/2026 16:16:29 | 2755048 |
 
 Table 1d. ‘Table of contents by ref_area with search words ’France’ or
